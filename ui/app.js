@@ -102,7 +102,7 @@ $('bClearAll').addEventListener('click', () => { for (const k in motion) delete 
 const BR = [
   { id: 'carve', name: 'carve', icon: 'M4 7 H9 L12 16 L15 7 H20 M4 19 H20', u: 'wave a', v: 'wave b', L: 'earlier a', R: 'later a', T: 'later b', B: 'earlier b' },
   { id: 'pull', name: 'pull', icon: 'M5 19 C9 15 12 12 19 5 M13 5 H19 V11', u: 'weight', v: 'open', L: 'lighter', R: 'heavier', T: 'open', B: 'closed' },
-  { id: 'pinch', name: 'pinch', icon: 'M4 6 L10 12 L4 18 M20 6 L14 12 L20 18', u: 'grain', v: 'crush', L: 'gliding', R: 'grainy', T: 'crushed', B: 'hiss' },
+  { id: 'pinch', name: 'pinch', icon: 'M4 6 L10 12 L4 18 M20 6 L14 12 L20 18', u: 'grain', v: 'crush', L: 'formants', R: 'grainy', T: 'crushed', B: 'opacity' },
   { id: 'smear', name: 'smear', icon: 'M4 8 C9 4 15 12 20 8 M4 13 C9 9 15 17 20 13 M4 18 C9 14 15 22 20 18', u: 'warp', v: 'smear', L: 'partials down', R: 'partials up', T: 'smeared', B: 'holes' },
   { id: 'twist', name: 'twist', icon: 'M8.5 3 C8.5 7.5 15.5 7.5 15.5 12 C15.5 16.5 8.5 16.5 8.5 21 M15.5 3 C15.5 7.5 8.5 7.5 8.5 12 C8.5 16.5 15.5 16.5 15.5 21', u: 'cross', v: 'sweep', L: 'ring', R: 'fm', T: 'sweep down into note', B: 'sweep up into note' }
 ];
