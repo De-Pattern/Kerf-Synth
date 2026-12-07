@@ -9,33 +9,54 @@ class SVF { constructor() { this.a = 0; this.b = 0; this.k = 1; this.a1 = 1; thi
     this.a = 2 * v1 - this.a; this.b = 2 * v2 - this.b; this.lp = v2; this.bp = v1; this.hp = x - this.k * v1 - v2; return v2; }
   out(md) { return md === 0 ? this.lp : md === 1 ? this.bp * this.k * 0.7 : md === 2 ? this.hp : this.lp + this.hp; } }
 
+// The drive: a pentode pushed past its grid. The top half rounds over early, the bottom half holds on and then flattens,
+// so it makes even and odd harmonics together and thickens before it breaks up. d is 0 to 1; the level is held about even.
+function pent(x, d) { const g = 1 + d * d * 28, u = x * g * 2.2; const y = u > 0 ? u / (1 + 0.85 * u) : ft(u * 0.75) * 1.25; return y * 0.42 / Math.sqrt(g); }
+// A four-stage ladder in the diode style: the feedback is solved without a delay, the drive into the first stage clips harder
+// one way than the other, and resonance stops short of a scream. Low, band and high outputs, two or four stages deep.
+class Diode { constructor() { this.s1 = 0; this.s2 = 0; this.s3 = 0; this.s4 = 0; this.G = 0.1; this.k = 0; this.dc = 0; }
+  set(f, res) { const g = Math.tan(Math.PI * clamp(f, 16, SR * 0.45) / SR); this.G = g / (1 + g); this.k = res * res * 3.85; }
+  tick(x, md, deep) { const G = this.G, h = 1 - G, k = this.k, S = h * (G * G * G * this.s1 + G * G * this.s2 + G * this.s3 + this.s4); let u = (x * (1 + k * 0.45) - k * S) / (1 + k * G * G * G * G); u = u >= 0 ? ft(u) : ft(u * 1.35) / 1.35;
+    let v = (u - this.s1) * G; const y1 = v + this.s1; this.s1 = y1 + v; v = (y1 - this.s2) * G; const y2 = v + this.s2; this.s2 = y2 + v; v = (y2 - this.s3) * G; const y3 = v + this.s3; this.s3 = y3 + v; v = (y3 - this.s4) * G; const y4 = v + this.s4; this.s4 = y4 + v;
+    return md === 0 ? (deep ? y4 : y2) : md === 1 ? (deep ? (y2 - 2 * y3 + y4) * 8 : (y1 - y2) * 4) : deep ? u - 4 * y1 + 6 * y2 - 4 * y3 + y4 : u - 2 * y1 + y2; } }
+
 class Voice {
-  constructor() { this.on = false; this.gate = false; this.n = 60; this.f = 261; this.fT = 261; this.v = 1; this.p1 = 0; this.p2 = 0; this.env = 0; this.st = 0; this.fe = 0; this.me = 0; this.age = 0; this.id = -1;
-    this.f1 = new SVF(); this.f2 = new SVF(); this.nz = 0; this.nph = 0; this.gph = 0; this.gw = 1; this.pan = 0; this.cut = 1000; this.m1 = 31; this.m2 = 31; this.acc = 0; }
-  start(n, v, id, P, legato) { this.fT = 440 * Math.pow(2, (n - 69) / 12); if (!this.on || !legato) { this.f = P.glide > 0.001 && this.on ? this.f : this.fT; }
-    this.n = n; this.v = v; this.id = id; this.gate = true; this.st = 0; this.fe = 0; this.me = 1; this.age = 0; if (!this.on) { this.env = 0; this.p1 = 0; this.p2 = 0.25; } this.on = true; }
+  constructor() { this.on = false; this.gate = false; this.n = 60; this.f = 261; this.fT = 261; this.v = 1; this.p1 = 0; this.p2 = 0; this.p3 = 0; this.env = 0; this.st = 0; this.fe = 0; this.me = 0; this.age = 0; this.id = -1;
+    this.flt = new Diode(); this.nz = 0; this.nph = 0; this.gT = 0; this.gE = 0; this.gK = 0.999; this.flp = Math.random(); this.lph = 0; this.oh = 0; this.pan = 0; this.cut = 1000; this.m1 = 31; this.m2 = 31; this.acc = 0; }
+  start(n, v, id, P, legato) { this.fT = 440 * Math.pow(2, (n - 69) / 12); this.f = this.fT;
+    this.n = n; this.v = v; this.id = id; this.gate = true; this.st = 0; this.fe = 0; this.me = 1; this.age = 0; if (!this.on) { this.env = 0; this.p1 = 0; this.p2 = 0.25; this.p3 = 0; this.lph = 0; this.gT = 0; } this.on = true; }
   // control rate: envelopes, filter, masks
   ctrl(P, mod, dt) { const g = this.gate;
-    if (this.st === 0) { this.env += dt / Math.max(0.0008, P.atk); if (this.env >= 1) { this.env = 1; this.st = 1; } }
+    if (this.st === 0) { this.env += dt / Math.max(0.0004, P.atk); if (this.env >= 1) { this.env = 1; this.st = 1; } }
     else if (this.st === 1) { const tgt = g ? P.sus : 0, tc = g ? P.dec : P.rel; this.env += (tgt - this.env) * (1 - Math.exp(-dt / Math.max(0.004, tc * 0.35))); }
     if (!g) { if (this.st === 0) this.st = 1; if (this.env < 0.0004) { this.on = false; this.env = 0; } }
     this.fe = this.st === 0 ? this.env : this.fe + ((g ? P.sus * 0.6 : 0) - this.fe) * (1 - Math.exp(-dt / Math.max(0.004, P.dec * 0.3)));
     this.me *= Math.exp(-dt * P.mSpd); this.age += dt;
-    const gl = P.glide > 0.001 ? 1 - Math.exp(-dt / (P.glide * 0.25)) : 1; this.f += (this.fT - this.f) * gl;
-    this.m1 = clamp(P.m1 + P.mEnv * this.me + mod * P.orbDepth * 96 + this.acc, 0, 510.99); this.m2 = clamp(P.m2 - P.mEnv * 0.5 * this.me - mod * P.orbDepth * 64 + this.acc * 0.5, 0, 510.99);
-    const oct = Math.log2(this.f / 261.6) * P.track + P.envAmt * 6 * this.fe * (0.4 + 0.6 * this.v) + mod * P.orbDepth * 1.2;
-    this.cut = clamp(P.cut * Math.pow(2, oct), 30, 18000); const q = 0.55 + P.res * P.res * 14; this.f1.set(this.cut, q); if (P.f24 > 0.001) this.f2.set(this.cut, 0.7 + P.res * 2); }
-  tick(P) { const f = this.f, d = P.det * 0.006, inc1 = f * (1 - d) / SR, inc2 = f * P.r2 * (1 + d) / SR; let s = 0;
+    this.m1 = clamp(P.m1 + P.mEnv * this.me + mod * P.orbDepth * 128 + this.acc, 0, 510.99); this.m2 = clamp(P.m2 - P.mEnv * 0.5 * this.me - mod * P.orbDepth * 96 + this.acc * 0.5, 0, 510.99);
+    const oct = Math.log2(this.f / 261.6) * P.track + P.envAmt * 6 * this.fe * (0.4 + 0.6 * this.v) + mod * P.orbDepth * 0.5;
+    this.cut = clamp(P.cut * Math.pow(2, oct), 30, 18000); this.flt.set(this.cut, P.res); }
+  tick(P, E) { const f = this.f, d = P.det * 0.006, inc1 = f * (1 - d) / SR, inc2 = f * P.r2 * (1 + d) / SR; let s = 0, m1 = this.m1, m2 = this.m2, pm = 0;
+    if (P.orbLock > 0) { // the orbit turns in step with the note, so the terrain itself is read as sound
+      this.lph += inc1 * P.orbLock; if (this.lph >= 4096) this.lph -= 4096; const a = TAU * this.lph, rr = P.orbRad * 0.46, k = P.orbShape === 1 ? 2 : P.orbShape === 2 ? 3 : 1, sp = P.orbShape === 3 ? 0.5 + 0.5 * Math.cos(a * 0.21) : 1;
+      const ox = 0.5 + rr * Math.cos(a) * sp, oy = 0.5 + rr * Math.sin(a * k + (k > 1 ? 0.6 : 0)) * sp; this.oh += (E.height(ox, oy) - this.oh) * 0.6; const md = this.oh * P.orbDepth;
+      m1 = clamp(m1 + md * 128, 0, 510.99); m2 = clamp(m2 - md * 96, 0, 510.99); pm = md * 0.12; E.ox = ox; E.oy = oy; E.oh = this.oh; }
+    const pdd = clamp(P.pdd + (P.pde >= 0 ? P.pde * this.fe : -P.pde * (1 - this.fe)), 0, 1), fmI = P.fm * 0.3 * Math.min(1, 520 / f); let fs = 1, fl = 0;
+    if (P.form > 0.001) { // formants stretched upward under a fixed pitch; at the deepest settings a slow flutter leans on it
+      const deep = clamp((P.form - 0.7) / 0.3, 0, 1); this.flp += (6.5 + 2.5 * Math.sin(this.age * 1.9)) / SR; if (this.flp >= 1) this.flp -= 1; fl = deep * (0.5 - 0.5 * Math.cos(TAU * this.flp)); fs = Math.pow(2, P.form * 2 + fl * 0.12); }
     // two passes at twice the rate, averaged: the cut edges of these waves fold over less
     for (let k = 0; k < 2; k++) { this.p1 += inc1 * 0.5; if (this.p1 >= 1) this.p1 -= 1; this.p2 += inc2 * 0.5; if (this.p2 >= 1) this.p2 -= 1;
-      const o2 = KERF.osc(P.mode2, this.m2, this.p2); let ph = this.p1 + P.fm * 0.6 * o2; ph -= Math.floor(ph);
-      const o1 = KERF.osc(P.mode1, this.m1, ph); s += o1 * (1 - P.mix2) * (1 - P.ring) + o2 * P.mix2 * (1 - P.ring * 0.6) + o1 * o2 * P.ring * 1.4; }
-    s *= 0.5;
+      let ph = this.p1 + pm + fmI * Math.sin(TAU * 2 * this.p1); ph -= Math.floor(ph); let q2 = this.p2, w1 = 1, w2 = 1;
+      if (fs > 1.001) { let t = ph * ph; w1 = 1 - t * t; ph *= fs; ph -= Math.floor(ph); t = q2 * q2; w2 = 1 - t * t; q2 *= fs; q2 -= Math.floor(q2); }
+      if (pdd > 0.001) { ph = KERF.cz(P.pdx, pdd, ph); q2 = KERF.cz(P.pdx, pdd * 0.6, q2); }
+      const base = KERF.osc(P.mode1, m1, ph) * w1 * (1 - P.mix2) + KERF.osc(P.mode2, m2, q2) * w2 * P.mix2;
+      if (P.ring > 0.001) { this.p3 += inc1 * 1.25; if (this.p3 >= 1) this.p3 -= 1; s += base * (1 - P.ring + P.ring * 1.5 * Math.sin(TAU * this.p3)); } else s += base; }
+    s *= 0.5 * (1 - fl * 0.55);
     if (P.noise > 0.001) { this.nph += P.nFreq * (1 + (this.n - 60) * P.nTrack * 0.02) / SR; if (this.nph >= 1) { this.nph -= 1; this.nz = Math.random() * 2 - 1; } s += this.nz * P.noise; }
-    if (P.grain > 0.005) { this.gph += P.grainRate / SR; if (this.gph >= 1) { this.gph -= 1; this.p1 = Math.random() * P.grain * 0.5; this.p2 = Math.random() * P.grain; }
-      const w = Math.sin(Math.PI * Math.min(1, this.gph / (1 - P.grain * 0.8))); s *= 1 - P.grain + P.grain * w * w * 1.6; }
-    if (P.fdrive > 0.001) s = ft(s * (1 + P.fdrive * 5)) / (1 + P.fdrive * 1.2);
-    this.f1.tick(s); let y = this.f1.out(P.fmode); if (P.f24 > 0.001) { this.f2.tick(y); y += P.f24 * (this.f2.out(P.fmode) - y); }
+    if (P.grain > 0.005) { // grains: loose and far apart at first, closer and faster further on; each one a hard start and an exponential tail
+      const g = P.grain; if (--this.gT <= 0) { const rate = 1.5 * Math.pow(45, g), jit = 1.5 - 1.1 * g; this.gT = SR / rate * (1 - jit * 0.5 + jit * Math.random()); this.gE = 1; this.gK = Math.exp(-1 / (SR / rate * (0.28 - 0.12 * g))); this.p1 = Math.random() * 0.5; this.p2 = Math.random(); }
+      const dp = Math.min(1, Math.sqrt(g) * 1.6); s *= 1 - dp + dp * this.gE * 1.9; this.gE *= this.gK; }
+    if (P.fdrive > 0.001 && !P.fpost) s = pent(s, P.fdrive);
+    let y = this.flt.tick(s, P.fmode, P.f24 > 0.5); if (P.fdrive > 0.001 && P.fpost) y = pent(y, P.fdrive);
     return ft(y * 1.2) * this.env * this.env * (0.35 + 0.65 * this.v); }
 }
 
@@ -45,10 +66,14 @@ function fft(re, im) { const n = re.length; for (let i = 1, j = 0; i < n; i++) {
   for (let len = 2; len <= n; len <<= 1) { const a = -TAU / len, wr = Math.cos(a), wi = Math.sin(a); for (let i = 0; i < n; i += len) { let cr = 1, ci = 0; for (let k = 0; k < len / 2; k++) { const x = i + k, y = x + len / 2, tr = re[y] * cr - im[y] * ci, ti = re[y] * ci + im[y] * cr; re[y] = re[x] - tr; im[y] = im[x] - ti; re[x] += tr; im[x] += ti; const t = cr * wr - ci * wi; ci = cr * wi + ci * wr; cr = t; } } } }
 class Putty {
   constructor() { this.inb = new Float32Array(FN); this.out = new Float32Array(FN * 2); this.w = 0; this.r = 0; this.c = 0; this.win = new Float32Array(FN); for (let i = 0; i < FN; i++) this.win[i] = 0.5 - 0.5 * Math.cos(TAU * i / FN);
-    this.re = new Float64Array(FN); this.im = new Float64Array(FN); const H = FN / 2 + 1; this.mag = new Float32Array(H); this.frq = new Float32Array(H); this.lastPh = new Float32Array(H); this.sum = new Float32Array(H); this.om = new Float32Array(H); this.of = new Float32Array(H); this.hold = new Float32Array(H); this.amt = 0; this.dry = new Float32Array(FN); this.dw = 0; }
+    this.re = new Float64Array(FN); this.im = new Float64Array(FN); const H = FN / 2 + 1; this.mag = new Float32Array(H); this.frq = new Float32Array(H); this.lastPh = new Float32Array(H); this.sum = new Float32Array(H); this.om = new Float32Array(H); this.of = new Float32Array(H); this.hold = new Float32Array(H); this.pk = new Float32Array(H); this.amt = 0; this.dry = new Float32Array(FN); this.dw = 0; }
   frame(P) { const H = FN / 2 + 1, re = this.re, im = this.im, exp = TAU * HOP / FN;
     for (let i = 0; i < FN; i++) { re[i] = this.inb[(this.w + i) % FN] * this.win[i]; im[i] = 0; } fft(re, im);
     for (let k = 0; k < H; k++) { const m = Math.hypot(re[k], im[k]), ph = Math.atan2(im[k], re[k]); let d = ph - this.lastPh[k] - k * exp; this.lastPh[k] = ph; d -= TAU * Math.round(d / TAU); this.mag[k] = m; this.frq[k] = k + d / exp; }
+    if (P.opac > 0.001) { // opacity: the partials are picked out, rounded and pressed toward one level; everything between them fades
+      const o = P.opac, mg = this.mag, fade = (1 - o) * (1 - o); let top = 1e-9; for (let k = 2; k < H - 2; k++) if (mg[k] > top) top = mg[k]; const ref = top * 0.5, e = 1 - 0.65 * o, pk = this.pk;
+      for (let k = 0; k < H; k++) pk[k] = fade; for (let k = 2; k < H - 2; k++) if (mg[k] > mg[k - 1] && mg[k] >= mg[k + 1] && mg[k] > mg[k - 2] && mg[k] >= mg[k + 2] && mg[k] > top * 0.003) { const c = Math.pow(mg[k] / ref, e) * ref / mg[k]; pk[k] = c; if (pk[k - 1] < c * 0.7) pk[k - 1] = c * 0.7; if (pk[k + 1] < c * 0.7) pk[k + 1] = c * 0.7; }
+      for (let k = 0; k < H; k++) mg[k] *= pk[k]; }
     const s = Math.pow(2, P.warp * 0.75), dec = P.blur > 0.001 ? Math.pow(P.blur, 0.35) * 0.985 + (P.blur > 0.97 ? 0.015 : 0) : 0, pm = ((P.m1 | 0) >> 2 & 31) | 1;
     this.om.fill(0); this.of.fill(0);
     for (let k = 1; k < H; k++) { const j = Math.round(k * s + P.warp * P.warp * 12 * Math.sin(k * 0.05)); if (j > 0 && j < H && this.mag[k] > this.om[j]) { this.om[j] = this.mag[k]; this.of[j] = this.frq[k] * s; } }
@@ -58,7 +83,7 @@ class Putty {
     for (let k = 1; k < FN / 2; k++) { re[FN - k] = re[k]; im[FN - k] = -im[k]; } // conjugate then forward transform = inverse
     fft(re, im); const g = 1 / (FN * 1.5);
     for (let i = 0; i < FN; i++) this.out[(this.r + i) % (FN * 2)] += re[i] * this.win[i] * g; }
-  tick(x, P) { const want = Math.abs(P.warp) > 0.01 || P.blur > 0.01 || P.holes > 0.01 ? 1 : 0; this.amt += (want - this.amt) * 0.0004; if (this.amt < 0.0005 && !want) return x;
+  tick(x, P) { const want = Math.abs(P.warp) > 0.01 || P.blur > 0.01 || P.holes > 0.01 || P.opac > 0.01 ? 1 : 0; this.amt += (want - this.amt) * 0.0004; if (this.amt < 0.0005 && !want) return x;
     this.inb[this.w] = x; this.w = (this.w + 1) % FN; const y = this.out[this.r]; this.out[this.r] = 0; this.r = (this.r + 1) % (FN * 2);
     if (++this.c >= HOP) { this.c = 0; this.frame(P); } return x * (1 - this.amt) + y * this.amt; }
 }
@@ -173,10 +198,10 @@ class Kerf extends AudioWorkletProcessor {
     for (let i = 0; i < n; i++) {
       if (S && S.run) { if (this.sT <= 0) { this.sT += this.spb; this.seqStep(); } this.sT--; if (this.sNote >= 0 && (this.sOff -= 1) <= 0) { this.off(this.sNote, 1000); this.sNote = -1; } }
       if (this.cc-- <= 0) { this.cc = CTRL - 1; const dt = CTRL / SR;
-        this.oph += dt * P.orbRate; if (this.oph > 1e6) this.oph -= 1e6; const a = TAU * this.oph, rr = P.orbRad * 0.46, k = P.orbShape === 1 ? 2 : P.orbShape === 2 ? 3 : 1;
-        this.ox = 0.5 + rr * Math.cos(a) * (P.orbShape === 3 ? 0.5 + 0.5 * Math.cos(a * 0.21) : 1); this.oy = 0.5 + rr * Math.sin(a * k + (k > 1 ? 0.6 : 0)) * (P.orbShape === 3 ? 0.5 + 0.5 * Math.cos(a * 0.21) : 1); this.oh += (this.height(this.ox, this.oy) - this.oh) * 0.5;
-        for (const v of this.v) if (v.on) v.ctrl(P, this.oh, dt); }
-      let s = 0, act = 0; for (let k = 0; k < MAXV; k++) { const v = this.v[k]; if (v.on) { s += v.tick(P); act++; } } s *= 0.5;
+        if (!P.orbLock) { this.oph += dt * P.orbRate; if (this.oph > 1e6) this.oph -= 1e6; const a = TAU * this.oph, rr = P.orbRad * 0.46, k = P.orbShape === 1 ? 2 : P.orbShape === 2 ? 3 : 1;
+          this.ox = 0.5 + rr * Math.cos(a) * (P.orbShape === 3 ? 0.5 + 0.5 * Math.cos(a * 0.21) : 1); this.oy = 0.5 + rr * Math.sin(a * k + (k > 1 ? 0.6 : 0)) * (P.orbShape === 3 ? 0.5 + 0.5 * Math.cos(a * 0.21) : 1); this.oh += (this.height(this.ox, this.oy) - this.oh) * 0.5; }
+        for (const v of this.v) if (v.on) v.ctrl(P, P.orbLock ? 0 : this.oh, dt); }
+      let s = 0, act = 0; for (let k = 0; k < MAXV; k++) { const v = this.v[k]; if (v.on) { s += v.tick(P, this); act++; } } s *= 0.5;
       if (P.crush > 0.01) { this.crC += 1 / (1 + P.crush * P.crush * 60); if (this.crC >= 1) { this.crC -= 1; const q = Math.pow(2, 12 - P.crush * 9); this.crH = Math.round(s * q) / q; } s = this.crH; }
       s = this.putty.tick(s, P);
       let l = s, r = s; if (this.ping > 0) { const pg = (Math.random() * 2 - 1) * this.ping; l += pg; r += pg; this.ping *= 0.992; if (this.ping < 0.001) this.ping = 0; }

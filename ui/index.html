@@ -11,26 +11,26 @@
 @font-face{font-family:Newsreader;src:url(fonts/Newsreader-Italic.ttf);font-weight:200 800;font-style:italic}
 /*/FONTS*/
 /* kerf: eggshell and platinum ground, warm ink, faded purple for outlines and titles, a deep orange glow on what is live */
-:root{--bg:#dcd4c0;--paper:#e7dfcc;--hi:#f1ead8;--line:#c3b9c6;--pur:#74688a;--ink:#3a3540;--grey:#7d7682;--dim:#aaa2a8;--or:#cf5f24;--glow:rgba(226,112,40,.42);--glass:#241a14}
+:root{--bg:#e4e2dc;--paper:#eeece7;--hi:#f7f5f0;--line:#c3b9c6;--pur:#74688a;--ink:#3a3540;--grey:#7d7682;--dim:#aaa2a8;--or:#cf5f24;--glow:rgba(226,112,40,.42);--glass:#241a14}
 html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family:'Inter Tight',system-ui,sans-serif;overflow:hidden}
 button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
 button:focus-visible{outline:1px solid var(--or);outline-offset:3px}
 .lab{font-size:12px;font-weight:500;letter-spacing:.12em;text-transform:uppercase;color:var(--pur)}
 .num{font-family:Newsreader,serif;font-style:italic;font-size:24px;color:var(--ink)}
 .grab{cursor:grab;touch-action:none;user-select:none}.grab:active{cursor:grabbing}
-#stage{position:absolute;left:0;top:0;width:1280px;height:830px;box-sizing:border-box;padding:28px;transform-origin:0 0;background:radial-gradient(ellipse at 50% 30%,#e6dfcc 0%,#dcd4c0 60%,#d2c9b4 100%);display:flex;flex-direction:column;gap:18px}
+#stage{position:absolute;left:0;top:0;width:1280px;height:830px;box-sizing:border-box;padding:28px;transform-origin:0 0;background:radial-gradient(ellipse at 50% 30%,#ecebe6 0%,#e4e2dc 60%,#dad8d1 100%);display:flex;flex-direction:column;gap:18px}
 .org{border:1px solid var(--line);border-radius:14px 18px 15px 20px/18px 14px 20px 15px;background:var(--paper)}
-.chip{height:44px;padding:0 12px;border:1px solid var(--line);border-radius:11px 13px 11px 14px/13px 11px 14px 11px;background:var(--paper);box-shadow:0 1px 0 #f6f0e0 inset,0 1px 2px rgba(80,60,90,.08)}
+.chip{height:44px;padding:0 12px;border:1px solid var(--line);border-radius:11px 13px 11px 14px/13px 11px 14px 11px;background:var(--paper);box-shadow:0 1px 0 #fbfaf7 inset,0 1px 2px rgba(80,60,90,.08)}
 .chip[aria-pressed=true]{background:var(--hi);border-color:#dc8d5c;color:var(--ink);box-shadow:0 0 0 1px rgba(207,95,36,.18),0 0 14px var(--glow),0 1px 0 #fff inset}
-.lamp{display:inline-block;width:9px;height:9px;border-radius:50%;background:#d3cabb;border:1px solid #b6ab9c;box-sizing:border-box;flex:none}
+.lamp{display:inline-block;width:9px;height:9px;border-radius:50%;background:#d7d3cc;border:1px solid #bab5ae;box-sizing:border-box;flex:none}
 .lamp.on{background:#ff8a3c;border-color:#d96a25;box-shadow:0 0 8px 2px rgba(255,130,50,.65)}
-.crt{background:var(--glass);border:2px solid #c2b8a6;border-radius:8px;box-shadow:inset 0 0 14px #000,0 1px 0 #fff,0 -1px 0 #a99f90;color:#ff9a4a;text-shadow:0 0 7px rgba(255,140,60,.85);font-variant-numeric:tabular-nums}
+.crt{background:var(--glass);border:2px solid #c6c2ba;border-radius:8px;box-shadow:inset 0 0 14px #000,0 1px 0 #fff,0 -1px 0 #aea9a1;color:#ff9a4a;text-shadow:0 0 7px rgba(255,140,60,.85);font-variant-numeric:tabular-nums}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 
 #top{height:56px;display:flex;align-items:center;gap:18px;border-bottom:1px solid var(--line);flex:none}
 #main{flex:1;display:flex;gap:24px;min-height:0}
 #left{width:200px;display:flex;flex-direction:column;gap:12px}
-.mat{height:35px;display:flex;align-items:center;gap:12px;text-align:left;border-bottom:1px solid #cfc6bd;width:100%}
+.mat{height:35px;display:flex;align-items:center;gap:12px;text-align:left;border-bottom:1px solid #d3cfcb;width:100%}
 .mat i{width:13px;height:13px;border-radius:3px 4px 3px 5px;border:1.5px solid var(--dim);flex:none;box-sizing:border-box}
 .mat b{font-family:Newsreader,serif;font-style:italic;font-weight:400;font-size:21px;color:var(--grey)}
 .mat[aria-pressed=true] i{background:#ff8a3c;border-color:#d96a25;box-shadow:0 0 8px 1px var(--glow)}.mat[aria-pressed=true] b{color:var(--ink)}
@@ -40,10 +40,10 @@ button:focus-visible{outline:1px solid var(--or);outline-offset:3px}
 
 #mid{flex:1;display:flex;flex-direction:column;gap:14px;min-width:0}
 /* the screen: a moulded bezel with four screws, a pale glass with a faint graticule */
-#bezel{position:relative;width:736px;height:410px;box-sizing:border-box;padding:10px;border-radius:20px;background:linear-gradient(#d9d1bd,#c8bfaa);border:1px solid #bdb3a6;box-shadow:0 1px 0 #fff inset,0 -2px 3px rgba(90,70,60,.12) inset,0 6px 16px rgba(90,70,80,.12)}
-#bezel .scr{position:absolute;width:7px;height:7px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#f4efe4,#a59b8c);box-shadow:0 0 0 1px #9c9285}
+#bezel{position:relative;width:736px;height:410px;box-sizing:border-box;padding:10px;border-radius:20px;background:linear-gradient(#dbd7cc,#c8bfaa);border:1px solid #bdb3a6;box-shadow:0 1px 0 #fff inset,0 -2px 3px rgba(90,70,60,.12) inset,0 6px 16px rgba(90,70,80,.12)}
+#bezel .scr{position:absolute;width:7px;height:7px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#f6f3ed,#a7a29a);box-shadow:0 0 0 1px #9c9285}
 #surf{width:714px;height:388px;overflow:hidden;display:block;border-radius:11px;border:1px solid #b9aeb9;box-shadow:inset 0 2px 10px rgba(70,50,80,.22),inset 0 0 40px rgba(150,120,90,.10);
- background:repeating-linear-gradient(0deg,rgba(116,104,138,.07) 0 1px,transparent 1px 43px),repeating-linear-gradient(90deg,rgba(116,104,138,.07) 0 1px,transparent 1px 51px),radial-gradient(ellipse at 50% 45%,#efe8d6,#e3dbc7)}
+ background:repeating-linear-gradient(0deg,rgba(116,104,138,.07) 0 1px,transparent 1px 43px),repeating-linear-gradient(90deg,rgba(116,104,138,.07) 0 1px,transparent 1px 51px),radial-gradient(ellipse at 50% 45%,#f1eee4,#e5e1d6)}
 #brushes{position:absolute;left:22px;top:22px;display:flex;flex-direction:column;gap:4px;padding:4px;background:var(--paper);border:1px solid var(--line);border-radius:12px 14px 12px 15px/14px 12px 15px 12px}
 #brushes button{width:42px;height:42px;display:flex;align-items:center;justify-content:center;border-radius:9px;color:var(--grey);position:relative}
 #brushes button[aria-pressed=true]{background:var(--hi);color:var(--or);box-shadow:0 0 12px var(--glow),0 0 0 1px #dc8d5c}
@@ -55,7 +55,7 @@ button:focus-visible{outline:1px solid var(--or);outline-offset:3px}
 .orbT{display:flex;flex-direction:column;gap:5px;width:128px;white-space:nowrap}
 
 #right{width:240px;display:flex;flex-direction:column;gap:9px}
-#rzView{display:flex;align-items:flex-end;gap:5px;height:96px;padding:12px 12px 10px;box-sizing:border-box;flex:none}#rzView i{flex:1 1 0;min-height:2px;border-radius:2px 2px 0 0;background:#8d819f}#rzView i.hot{background:#ff8a3c;box-shadow:0 0 8px rgba(255,130,50,.6)}
+#rzView{display:flex;align-items:flex-end;gap:5px;height:62px;padding:8px 12px 7px;box-sizing:border-box;flex:none}#rzView i{flex:1 1 0;min-height:2px;border-radius:2px 2px 0 0;background:#8d819f}#rzView i.hot{background:#ff8a3c;box-shadow:0 0 8px rgba(255,130,50,.6)}
 .mdot{display:none;position:absolute;right:3px;top:3px;width:7px;height:7px;border-radius:50%;background:#ff8a3c;box-shadow:0 0 6px rgba(255,130,50,.8)}
 .seg{display:inline-flex;border:1px solid var(--line);border-radius:6px;overflow:hidden;background:var(--paper)}.seg button{width:20px;height:20px;font-size:9.5px;font-weight:600;letter-spacing:.06em;color:var(--grey);text-transform:uppercase}.seg button+button{border-left:1px solid var(--line)}.seg button[aria-pressed=true]{background:var(--hi);color:var(--or);box-shadow:inset 0 0 8px var(--glow)}
 .band{position:relative;flex:1 1 0;height:100%}.band span{position:absolute;left:50%}
@@ -63,7 +63,7 @@ button:focus-visible{outline:1px solid var(--or);outline-offset:3px}
 
 /* dials: a fluted bakelite knob with a white pointer, on an engraved plate */
 .dial{display:flex;flex-direction:column;align-items:center;gap:1px;width:58px}#mXor,#mAnd{flex:1 1 0}#mDac{flex:1.65 1 0}
-.dk{position:relative;width:54px;height:54px;border-radius:50%;background:radial-gradient(circle at 50% 40%,#f1ead8,#d6cdb9);box-shadow:0 0 0 1px #b9ae9f,0 1px 0 1px #f3eddd}
+.dk{position:relative;width:54px;height:54px;border-radius:50%;background:radial-gradient(circle at 50% 40%,#f7f5f0,#d6cdb9);box-shadow:0 0 0 1px #bdb8b1,0 1px 0 1px #f9f8f5}
 .dk svg{position:absolute;inset:0}
 .dk i{position:absolute;inset:9px;border-radius:50%;background:repeating-conic-gradient(#191411 0 7deg,#3b322b 7deg 15deg);box-shadow:0 3px 6px rgba(40,25,20,.45)}
 .dk i::after{content:"";position:absolute;inset:4px;border-radius:50%;background:radial-gradient(circle at 36% 28%,#6a5e55,#231c18 62%,#16110e)}
@@ -71,27 +71,27 @@ button:focus-visible{outline:1px solid var(--or);outline-offset:3px}
 .dial .lab{font-size:10px;letter-spacing:.08em;white-space:nowrap}.dial .num{font-size:16px;line-height:16px;white-space:nowrap}
 
 #seqPg{flex:1;display:none;gap:20px;min-height:0}
-.mod{flex:1.1 1 0;min-width:0;position:relative;padding:8px 5px 6px;display:flex;flex-direction:column;gap:6px;align-items:center;border:1px solid var(--line);border-radius:9px;background:linear-gradient(#ebe4d2,#dfd7c3);box-shadow:0 1px 0 #f6f0e0 inset}
-.mod::before,.mod::after{content:"";position:absolute;top:5px;width:5px;height:5px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#f4efe4,#a59b8c);box-shadow:0 0 0 1px #a99f92}.mod::before{left:5px}.mod::after{right:5px}
+.mod{flex:1.1 1 0;min-width:0;position:relative;padding:8px 5px 6px;display:flex;flex-direction:column;gap:6px;align-items:center;border:1px solid var(--line);border-radius:9px;background:linear-gradient(#edeae0,#e1ddd2);box-shadow:0 1px 0 #fbfaf7 inset}
+.mod::before,.mod::after{content:"";position:absolute;top:5px;width:5px;height:5px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#f6f3ed,#a7a29a);box-shadow:0 0 0 1px #a99f92}.mod::before{left:5px}.mod::after{right:5px}
 .mod h4{margin:0;font-size:11px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;color:var(--pur)}
 .mod .sub{font-size:9.5px;letter-spacing:.08em;color:var(--dim);text-transform:uppercase;margin-top:-5px}
 .busL{display:flex;gap:3px}.busL .lamp{width:7px;height:7px}
-.bit{width:11px;height:26px;border:1px solid #bfb5a8;border-radius:3px;background:linear-gradient(#f1ead8,#e4ddce);display:flex;align-items:flex-start;justify-content:center;padding-top:3px;box-sizing:border-box;box-shadow:0 2px 0 #c9c0b1}
-.bit[aria-pressed=true]{box-shadow:0 1px 0 #c9c0b1;transform:translateY(1px)}
+.bit{width:11px;height:26px;border:1px solid #c2bdb5;border-radius:3px;background:linear-gradient(#f7f5f0,#e6e2da);display:flex;align-items:flex-start;justify-content:center;padding-top:3px;box-sizing:border-box;box-shadow:0 2px 0 #cbc7be}
+.bit[aria-pressed=true]{box-shadow:0 1px 0 #cbc7be;transform:translateY(1px)}
 .bit .lamp{width:6px;height:6px}
-.tog{width:44px;height:22px;border-radius:11px;border:1px solid #bfb5a8;background:#ded6c6;position:relative;box-shadow:inset 0 1px 3px rgba(60,40,50,.25)}
-.tog::after{content:"";position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,#b9ae9f);box-shadow:0 1px 2px rgba(0,0,0,.35);transition:left .08s}
+.tog{width:44px;height:22px;border-radius:11px;border:1px solid #c2bdb5;background:#e2dfd8;position:relative;box-shadow:inset 0 1px 3px rgba(60,40,50,.25)}
+.tog::after{content:"";position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,#bdb8b1);box-shadow:0 1px 2px rgba(0,0,0,.35);transition:left .08s}
 .tog[aria-pressed=true]::after{left:24px}.tog[aria-pressed=true]{background:#f3c9a8;border-color:#dc8d5c;box-shadow:inset 0 1px 3px rgba(60,40,50,.2),0 0 10px var(--glow)}
 #steps{display:grid;grid-template-columns:repeat(16,minmax(0,1fr));gap:4px 3px;flex:1;min-height:0}
 .st{position:relative;border:1px solid #d8d0d6;border-radius:6px;background:var(--paper);touch-action:none;cursor:ns-resize;min-height:0}
 .st.off{opacity:.33}.st.now{border-color:#dc8d5c;box-shadow:0 0 12px var(--glow)}
-.st .tr{position:absolute;left:50%;top:15px;bottom:21px;width:5px;margin-left:-2.5px;border-radius:3px;background:#d9d1c2;box-shadow:inset 0 1px 2px rgba(60,40,50,.35)}
+.st .tr{position:absolute;left:50%;top:15px;bottom:21px;width:5px;margin-left:-2.5px;border-radius:3px;background:#dbd7cf;box-shadow:inset 0 1px 2px rgba(60,40,50,.35)}
 .st .cap{position:absolute;left:50%;width:26px;height:10px;margin:-5px 0 0 -13px;border-radius:2px;background:linear-gradient(#3f362f,#17120f);box-shadow:0 2px 3px rgba(40,25,20,.4)}
 .st .cap::after{content:"";position:absolute;left:3px;right:3px;top:4px;height:2px;background:#f6f1e6}
 .st .nn{position:absolute;left:0;right:0;top:2px;text-align:center;font-size:9.5px;color:var(--grey);letter-spacing:.02em;pointer-events:none}
 .st .g{position:absolute;left:0;right:0;bottom:0;height:20px;display:flex;align-items:center;justify-content:center;gap:4px;font-size:9.5px;color:var(--dim);cursor:pointer}
 #mx{display:grid;grid-template-columns:42px repeat(8,21px);gap:3px;align-items:center}
-.pin{width:21px;height:21px;border-radius:50%;background:radial-gradient(circle at 50% 55%,#b9ae9f 0 28%,#e7e0d1 30%);border:1px solid #c7bdb0;box-sizing:border-box}
+.pin{width:21px;height:21px;border-radius:50%;background:radial-gradient(circle at 50% 55%,#bdb8b1 0 28%,#e9e6dd 30%);border:1px solid #c7bdb0;box-sizing:border-box}
 .pin[aria-pressed=true]{background:radial-gradient(circle at 40% 35%,#ffd0a6,#ff8a3c 45%,#c9581f);border-color:#c9581f;box-shadow:0 0 9px 1px rgba(255,130,50,.6)}
 .vt{writing-mode:vertical-rl;transform:rotate(180deg);font-size:10px;letter-spacing:.1em;height:48px;text-align:left}
 
@@ -105,13 +105,13 @@ button:focus-visible{outline:1px solid var(--or);outline-offset:3px}
 
 #keys{position:relative;height:88px;flex:none}
 #keys button{position:absolute;top:0;touch-action:none}
-.wk{height:88px;border:1px solid #bdb3ba;border-radius:0 0 7px 9px;background:linear-gradient(#f1ead8,#e4dcc8)}
+.wk{height:88px;border:1px solid #bdb3ba;border-radius:0 0 7px 9px;background:linear-gradient(#f7f5f0,#e8e6e0)}
 .bk{height:52px;background:linear-gradient(#4a4038,#1c1613);border:1px solid #2a211c;border-radius:0 0 5px 6px;z-index:2}
 #keys button.on{background:#ffb37e;border-color:#d96a25;box-shadow:0 0 14px var(--glow)}
 #keys .lab{position:absolute;bottom:6px;left:0;right:0;text-align:center;font-size:11px;letter-spacing:0;pointer-events:none}
 #wake{position:absolute;inset:0;background:rgba(220,212,192,.95);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;z-index:10;text-align:center}
 #wake p{margin:0;max-width:600px;line-height:1.5;color:var(--grey);font-size:15px}
-#menu{display:none;position:absolute;right:28px;top:90px;width:330px;max-height:700px;z-index:30;flex-direction:column;gap:8px;padding:16px;box-sizing:border-box;background:var(--paper);border:1px solid var(--line);border-radius:14px 16px 14px 17px;box-shadow:0 14px 40px rgba(60,40,60,.28),0 1px 0 #f6f0e0 inset}
+#menu{display:none;position:absolute;right:28px;top:90px;width:330px;max-height:700px;z-index:30;flex-direction:column;gap:8px;padding:16px;box-sizing:border-box;background:var(--paper);border:1px solid var(--line);border-radius:14px 16px 14px 17px;box-shadow:0 14px 40px rgba(60,40,60,.28),0 1px 0 #fbfaf7 inset}
 #menu .inp{flex:1;min-width:0;height:34px;box-sizing:border-box;padding:0 10px;border:1px solid var(--line);border-radius:9px;background:var(--hi);color:var(--ink);font:inherit;font-size:14px}
 #menu .inp:focus{outline:1px solid var(--or)}
 #pList,#mList{display:flex;flex-direction:column;overflow-y:auto;min-height:0}#pList{max-height:270px}#mList{max-height:110px}
@@ -120,6 +120,8 @@ button:focus-visible{outline:1px solid var(--or);outline-offset:3px}
 #menu .pl[aria-current=true]{color:var(--or)}#menu button.pl:hover{background:var(--hi)}
 #menu .px{width:28px;height:28px;color:var(--grey);font-size:17px}#menu .px:hover{color:var(--or)}
 #menu .sep{font-size:10px;color:var(--dim);padding:8px 4px 2px}
+#fbox{display:flex;flex-direction:column;gap:3px}#fbox svg{display:block;width:100%;height:40px;border-radius:8px;background:var(--glass);border:2px solid #c6c2ba;box-sizing:border-box;touch-action:none;cursor:grab}
+#fbox .srow{height:22px}#fbox .sl{height:22px}#fbox .srow .lab{width:84px;font-size:10px;letter-spacing:.08em}#fbox .sv{font-size:16px!important;width:34px!important}
 </style>
 </head>
 <body>
@@ -171,7 +173,7 @@ button:focus-visible{outline:1px solid var(--or);outline-offset:3px}
           <circle id="cOrb" r="4" fill="#ff8a3c" filter="url(#glow)"/>
           <path id="pTether" fill="none" stroke="#74688a" stroke-dasharray="1 5" stroke-linecap="round"/>
           <g id="ghosts" fill="none" stroke="#aaa2a8"></g>
-          <circle id="hRing" r="34" fill="none" stroke="#74688a" stroke-dasharray="2 5"/><circle id="hOut" r="12" fill="#f1ead8" stroke="#3a3540" stroke-width="1.4"/><circle id="hIn" r="4" fill="#e0661f"/>
+          <circle id="hRing" r="34" fill="none" stroke="#74688a" stroke-dasharray="2 5"/><circle id="hOut" r="12" fill="#f7f5f0" stroke="#3a3540" stroke-width="1.4"/><circle id="hIn" r="4" fill="#e0661f"/>
         </svg>
       </button>
       <div id="brushes"></div>
@@ -183,7 +185,7 @@ button:focus-visible{outline:1px solid var(--or);outline-offset:3px}
       <span><span class="lab">tool </span><span class="num" id="rBrush" style="color:var(--or)">carve</span></span>
       <span><span class="lab" id="rAxU"></span><span class="num" id="rU">0</span></span>
       <span><span class="lab" id="rAxV"></span><span class="num" id="rV">0</span></span>
-      <span class="lab" style="margin-left:auto;color:var(--grey);font-size:11px">drag: carve · double-click: undo the tool</span>
+      <span style="margin-left:auto;display:flex;align-items:center;gap:6px"><button class="chip lab" id="bOctDn" aria-label="Keys an octave lower" style="height:26px;padding:0 9px;font-size:10px">oct −</button><span class="lab" id="rOct" style="font-size:10.5px;color:var(--grey);width:62px;text-align:center"></span><button class="chip lab" id="bOctUp" aria-label="Keys an octave higher" style="height:26px;padding:0 9px;font-size:10px">oct +</button></span>
     </div>
     <div id="orbs"></div>
   </div>
@@ -194,6 +196,9 @@ button:focus-visible{outline:1px solid var(--or);outline-offset:3px}
     <span class="lab" style="font-size:11px">bands tuned to</span>
     <div class="row3" id="rzMode"></div>
     <div id="rzS"></div>
+    <div id="fbox"><div style="display:flex;align-items:center;gap:6px;height:22px"><span class="lab">Filter</span><span class="lab" id="rFlt" style="font-size:9.5px;color:var(--grey);flex:1;white-space:nowrap"></span><span class="seg" id="pole" role="group" aria-label="Filter type"><button data-i="0">lp</button><button data-i="1">bp</button><button data-i="2">hp</button><button data-i="3">24</button></span></div>
+      <svg id="fsvg" viewBox="0 0 240 64" preserveAspectRatio="none" aria-label="Filter. Drag sideways for cutoff, up and down for resonance."><path id="fFill" fill="rgba(207,95,36,.14)"/><path id="fLine" fill="none" stroke="#ff9a4a" stroke-width="1.6" vector-effect="non-scaling-stroke"/><circle id="fDot" r="4" fill="#241a14" stroke="#f6f1e6" stroke-width="1.4" vector-effect="non-scaling-stroke"/></svg>
+      <div id="fS"></div><button class="chip lab" id="bPost" style="height:22px;font-size:9.5px;padding:0">drive before</button></div>
     <div style="margin-top:auto;display:flex;flex-direction:column;gap:6px">
       <div style="display:flex;justify-content:space-between;align-items:baseline"><span class="lab">Motion</span><span class="num" id="rMotion" style="font-size:19px;color:var(--or)"></span></div>
       <button class="chip lab" id="bRec" aria-pressed="false" style="height:40px">rec motion</button>
@@ -222,7 +227,7 @@ button:focus-visible{outline:1px solid var(--or);outline-offset:3px}
 <div id="wake">
   <span style="font-family:Newsreader,serif;font-style:italic;font-size:64px;color:var(--pur)">kerf</span>
   <p>Playable prototype. Hold a note on the keys below (or A W S E D F… on your computer keyboard, Z and X for octaves). Pick a tool and drag on the block: the cut changes the sound and then grows back. The three dials under the screen set the strike, the bore and the drift of the orbit.</p>
-  <button class="chip" id="bWake" style="height:52px;padding:0 28px;font-size:16px;background:#f1ead8;border-color:#dc8d5c;box-shadow:0 0 18px var(--glow)">Switch on</button>
+  <button class="chip" id="bWake" style="height:52px;padding:0 28px;font-size:16px;background:#f7f5f0;border-color:#dc8d5c;box-shadow:0 0 18px var(--glow)">Switch on</button>
   <p id="wakeMsg" class="lab" style="min-height:16px"></p>
 </div>
 </div>

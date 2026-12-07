@@ -1,0 +1,81 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>kerf quick start</title>
+<style>
+@font-face{font-family:'Inter Tight';src:url(../ui/fonts/InterTight.ttf);font-weight:100 900}
+@font-face{font-family:Newsreader;src:url(../ui/fonts/Newsreader-Italic.ttf);font-weight:200 800;font-style:italic}
+@page{size:Letter;margin:17mm 18mm}
+body{font-family:'Inter Tight',sans-serif;font-size:10.4pt;line-height:1.5;color:#3a3540;margin:0}
+h1{font-family:Newsreader,serif;font-style:italic;font-weight:400;font-size:40pt;color:#74688a;margin:0 0 2pt}
+h2{font-family:Newsreader,serif;font-style:italic;font-weight:400;font-size:19pt;color:#3a3540;margin:20pt 0 5pt;border-bottom:1px solid #c9c3cc;padding-bottom:3pt;break-after:avoid}
+h3{font-size:8.6pt;letter-spacing:.12em;text-transform:uppercase;color:#74688a;margin:12pt 0 3pt;break-after:avoid}
+p{margin:0 0 7pt}ul,ol{margin:0 0 7pt;padding-left:16pt}li{margin-bottom:2.5pt}
+b{color:#2a2530}.o{color:#cf5f24;font-weight:600}
+table{border-collapse:collapse;width:100%;margin:4pt 0 9pt;font-size:9.6pt;break-inside:avoid}td,th{border-bottom:1px solid #d8d3d9;padding:3.5pt 6pt 3.5pt 0;text-align:left;vertical-align:top}th{font-size:8pt;letter-spacing:.1em;text-transform:uppercase;color:#74688a;font-weight:600}
+.chain{display:flex;align-items:stretch;gap:0;margin:8pt 0 10pt;break-inside:avoid}.chain div{flex:1;border:1px solid #c9c3cc;border-radius:7pt;padding:6pt 7pt;background:#f4f2ed;font-size:8.6pt;line-height:1.35}.chain div b{display:block;font-family:Newsreader,serif;font-style:italic;font-weight:400;font-size:13pt;color:#3a3540}.chain span{align-self:center;color:#cf5f24;padding:0 3pt;font-size:13pt}
+code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:9pt;background:#efede8;padding:0 3pt;border-radius:3pt}
+.note{border-left:3px solid #cf5f24;padding:2pt 0 2pt 9pt;color:#5a5360;margin:6pt 0 9pt}
+</style></head><body>
+<h1>kerf</h1>
+<p style="font-size:8.6pt;letter-spacing:.12em;text-transform:uppercase;color:#74688a">Quick start · version 0.3</p>
+
+<h2>Install</h2>
+<ul>
+<li><b>Windows.</b> The app is <code>kerf.exe</code>; run it from anywhere. For the plugin, copy the <code>kerf.vst3</code> folder into <code>C:\Program Files\Common Files\VST3</code> and rescan in your host.</li>
+<li><b>macOS 11 or later.</b> Drag <code>kerf.app</code> to Applications; copy <code>kerf.vst3</code> to <code>~/Library/Audio/Plug-Ins/VST3</code> and <code>kerf.component</code> to <code>~/Library/Audio/Plug-Ins/Components</code>. The builds are not signed by Apple, so clear the download flag once in Terminal: <code>xattr -dr com.apple.quarantine /Applications/kerf.app</code> (and the same for the plugin folders).</li>
+<li><b>Linux.</b> Run <code>./kerf</code>; copy <code>kerf.vst3</code> to <code>~/.vst3</code>.</li>
+</ul>
+<p>In the app, choose your audio device and MIDI inputs under <b>Options</b> in the window's title bar.</p>
+
+<h2>First sound</h2>
+<ol>
+<li>Pick a <b>form</b> on the left. It sets the two waves, the filter and the envelope.</li>
+<li>Hold a note: the keys on screen, a MIDI keyboard, or the computer keys <code>A W S E D F…</code> (<code>Z</code> and <code>X</code> move those an octave). <b>oct −</b> and <b>oct +</b> under the screen move the on-screen keys.</li>
+<li>Pick a <b>tool</b> at the left of the screen and drag on the block. The cut changes the sound and then grows back.</li>
+</ol>
+<table><tr><th style="width:15%">Tool</th><th>Sideways</th><th>Up and down</th></tr>
+<tr><td><b>Carve</b></td><td>which wave A is used</td><td>which wave B is used</td></tr>
+<tr><td><b>Pull</b></td><td>weight: more of wave B, lower and wider</td><td>opens or closes the filter around where its box is set</td></tr>
+<tr><td><b>Pinch</b></td><td>right: grains, loose and far apart at first, tighter and faster further on. Left: formants stretched upward; at the far end a slow flutter</td><td>up: crush. Down: <b>opacity</b>, the partials are picked out and pressed to one level while the rest of the body fades (the block fades with it)</td></tr>
+<tr><td><b>Smear</b></td><td>bends the spectrum up or down</td><td>up: freezes and blurs. Down: punches holes</td></tr>
+<tr><td><b>Twist</b></td><td>right: a tuned octave modulator bends the wave (brighter, glassy). Left: a tuned ring, metallic, with an octave below implied</td><td>how far the wave sweeps at the start of each note</td></tr></table>
+
+<h3>The three dials</h3>
+<p>Each has a ball to roll and an outer ring to turn.</p>
+<ul>
+<li><b>Strike</b> ring is the whole envelope. Fully left is a click: instant attack, short tail. Turning right keeps the attack fast while decay and release grow long. Past the middle the attack lengthens too, the sustain rises, and decay and release keep growing. The ball trims attack (sideways) and length (up and down).</li>
+<li><b>Bore</b> bends the phase of both waves, in the manner of phase-distortion synths. Sideways picks the line (saw, square, pulse, double, saw pulse; neighbours blend). The ring is how far it is bent. Up and down is how much the envelope drives the bend: up for a bright start that settles, down for a bend that grows as the note fades.</li>
+<li><b>Drift</b> moves an orbit over the block. Sideways is its rate, slow at the left. From about three-quarters across the orbit locks to the note you play (the readout says "in tune ×2" and so on) and is heard as part of the tone, not as a wobble. Up and down is the size of the orbit; the ring is depth.</li>
+</ul>
+<h3>Filter</h3>
+<p>The dark box on the right. Drag sideways for cutoff, up and down for resonance. <b>lp bp hp</b> pick the type, <b>24</b> makes it four stages deep. <b>Drive</b> can sit before or after the filter. <b>Strike depth</b> lets the envelope open the filter (right of centre) or close it (left).</p>
+<h3>Motion</h3>
+<p><b>Rec motion</b> records one drag of the current tool and loops it. In the app and plugins the loop keeps playing with the window closed.</p>
+
+<h2>The sequence page</h2>
+<p>Every step holds one <b>byte</b>: eight switches, worth 128, 64, 32, 16, 8, 4, 2 and 1 from left to right. The byte travels through five stages, left to right across the page, and what comes out the far end is turned into a note. The <b>Clock</b> module at the far left starts it (<b>run</b>) and sets tempo and steps per beat. The pin matrix lets single bits of that last byte do other jobs.</p>
+<div class="chain"><div><b>Counter</b>which step is read</div><span>›</span><div><b>Shape</b>the byte looked up in a curve</div><span>›</span><div><b>Invert</b>chosen bits flipped</div><span>›</span><div><b>Mask</b>chosen bits removed</div><span>›</span><div><b>Pipeline</b>held back some steps</div><span>›</span><div><b>Converter</b>byte to note</div></div>
+<table><tr><th style="width:17%">Stage</th><th>What it does</th><th style="width:36%">Try</th></tr>
+<tr><td><b>Steps</b></td><td>Up to 64 sliders. Drag one up or down to set its byte, 0 to 255; the note it would give is written above it. The lamp under it is its gate: lit, the step sounds.</td><td>Start with a few high values and a few low ones, or press <b>scatter steps</b>.</td></tr>
+<tr><td><b>Counter</b></td><td>Counts on every clock tick and picks the step. <b>Steps</b> is how many it wraps over. <b>Add</b> is how far it jumps each tick: +1 plays in order, +3 or +5 walks the same steps in a different order. The switch runs it <b>up</b> or <b>down</b>; <b>reset</b> sends it back to the start.</td><td>Steps 16, add +3: the same sixteen bytes, reordered.</td></tr>
+<tr><td><b>Shape</b></td><td>Switch it on, then pick a <b>curve</b>. The byte is used as a position along one of sixteen curves and replaced by the curve's height there. A sine turns a rising run of steps into an arch; "stairs" coarsens it; "mirror" reverses its bits.</td><td>Sine, then triangle, on a simple rising pattern.</td></tr>
+<tr><td><b>Invert</b></td><td>Eight switches. Each one that is on flips that bit in every step. Flipping the 128 bit moves every note by half the range.</td><td>Switch on 64 alone.</td></tr>
+<tr><td><b>Mask</b></td><td>Eight switches, all on to begin with. A bit passes only where its switch is on; switch one off and that bit is zero in every step. Clearing the low bits snaps the melody to fewer notes; clearing the top bit keeps it in the lower half.</td><td>Turn off 1, 2 and 4.</td></tr>
+<tr><td><b>Pipeline</b></td><td>A row of boxes the byte is passed along, one box per tick, so it comes out <b>stages</b> ticks late. <b>Loop</b> feeds the end back into the start, so whatever is inside keeps going round and the steps stop mattering. <b>Scramble</b> flips a random bit now and then on the way in.</td><td>4 stages; then loop on with a little scramble for a pattern that slowly mutates.</td></tr>
+<tr><td><b>Converter</b></td><td>Turns the final byte into a note: 0 is the <b>lowest</b> note, 255 is that plus <b>range</b> semitones, snapped to the chosen root and scale. <b>Gate</b> is how long each note is held.</td><td>Range 12 for one octave, 36 for three.</td></tr></table>
+<h3>The pin matrix</h3>
+<p>Rows are the eight bits of the byte that reaches the converter (128 at the top). Columns are jobs. A pin at a crossing means "when this bit is 1 on this step, do that".</p>
+<table><tr><th style="width:17%">Column</th><th>When the bit is 1</th></tr>
+<tr><td><b>gate</b></td><td>the step sounds, even if its cell is not lit</td></tr><tr><td><b>mute</b></td><td>the step is silent (wins over gate)</td></tr><tr><td><b>accent</b></td><td>the note is played at full strength</td></tr><tr><td><b>octave</b></td><td>the note is an octave higher</td></tr>
+<tr><td><b>wave a</b>, <b>wave b</b></td><td>that note uses a different wave A (or B): a timbre change on that step only</td></tr><tr><td><b>ping</b></td><td>a short burst of noise is sent into the resonator</td></tr><tr><td><b>cut</b></td><td>the cuts effect on the FX page fires (it must be switched on there)</td></tr></table>
+<p class="note">A worked example. Set sixteen steps to anything. Put a pin at <b>1 → accent</b> and <b>2 → octave</b>. Now every odd byte is accented and every byte with its 2 bit set jumps an octave. Turn Shape on and change the curve: the notes change, and because the low bits change with them, so does where the accents and octaves fall. That link between melody and articulation is the point of the page.</p>
+<p>The eight lamps under each module show the byte as it leaves that module on the current step, so you can watch what each one did. <b>Pull all pins</b> clears the matrix.</p>
+
+<h2>Menu</h2>
+<p>The button at the top right (it shows the current preset's name).</p>
+<ul>
+<li><b>Presets.</b> Type a name and save; click a name to load. Yours are files in <code>Documents/kerf/Presets</code>. Presets saved before 0.3 still load; their filter and envelope settings are moved to the new controls.</li>
+<li><b>Window.</b> 75 to 200 percent, remembered. The window can also be dragged by its corner.</li>
+<li><b>MIDI controls.</b> Press "teach a control", move something on screen, then move a knob or fader on your controller. The × beside an entry forgets it.</li>
+</ul>
+<h2>Automation</h2>
+<p>Every tool axis, dial, the filter, the resonator and the effects are host parameters, so a DAW can record and play them. The sequence's steps and pins are saved with the project but are not automatable.</p>
+</body></html>

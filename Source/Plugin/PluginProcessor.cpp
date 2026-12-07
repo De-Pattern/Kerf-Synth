@@ -154,6 +154,7 @@ void KerfProcessor::loadSnapshot(const juce::var& d) {
     for (int t = 0; t < kTools; ++t) { v[pCarveU + t * 2] = num(G[kToolNames[t]]["u"]); v[pCarveU + t * 2 + 1] = num(G[kToolNames[t]]["v"]); }
     const char* orbs[3] = { "strike", "bore", "drift" }; for (int o = 0; o < 3; ++o) { const auto q = G[orbs[o]]; if (q.isObject()) { v[pStrikeX + o * 3] = num(q["x"]); v[pStrikeX + o * 3 + 1] = num(q["y"]); v[pStrikeX + o * 3 + 2] = num(q["r"], v[pStrikeX + o * 3 + 2]); } }
     v[pOrbit] = num(G["shape"]); v[pPole] = num(G["pole"]); v[pSteep] = num(G["steep"]); v[pVolume] = num(d["MASTER"], 0.8f);
+    { const auto& F = forms()[(int) juce::jlimit(0.0f, 7.0f, v[pForm])]; v[pFltCut] = num(G["fcut"], F.cut); v[pFltRes] = num(G["fres"], F.res); v[pFltDrive] = num(G["fdrive"]); v[pFltDepth] = num(G["fdepth"], juce::jmin(1.0f, F.envAmt / 1.6f)); v[pFltPost] = num(G["fpost"]); }
     auto group = [&](const juce::var& o, int first, int count) { for (int i = first; i < first + count; ++i) { const auto x = o[juce::String(def[i].id).fromFirstOccurrenceOf(".", false, false).toRawUTF8()]; if (! x.isVoid()) v[i] = num(x, v[i]); } };
     group(d["RZ"], pRzOn, 7); group(d["FX"]["dly"], pDlyOn, 9); group(d["FX"]["cut"], pCutOn, 5); group(d["FX"]["plate"], pPlOn, 9);
     for (int i = 0; i < kNumParams; ++i) setParam(i, v[i], false);

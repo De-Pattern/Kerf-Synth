@@ -18,9 +18,14 @@ Apple, so clear the download flag once in Terminal:
 
 ## Playing
 
-Hold a note, pick a tool on the left of the screen and drag on the block. The three dials underneath set the strike, the
-bore (filter) and the drift of the orbit. "Rec motion" records one drag on the current tool and loops it; in the plugin
-and the app the loop runs in the engine, so it keeps playing with the window closed.
+`kerf-quick-start.pdf` (in every download, source in `docs/quick-start.html`) covers the tools, the three dials, the filter
+and the sequence page stage by stage.
+
+In short: hold a note, pick a tool at the left of the screen and drag on the block. Strike's ring is the whole envelope,
+from a click to a slow pad. Bore bends the phase of the waves along five lines. Drift moves an orbit over the block and,
+from about three-quarters across, locks it to the note so it becomes part of the tone. The filter is the dark box on the
+right: drag it for cutoff and resonance. "Rec motion" records one drag on the current tool and loops it; in the plugin and
+the app the loop runs in the engine, so it keeps playing with the window closed.
 
 ## Menu
 
@@ -35,7 +40,7 @@ The button at the top right (it shows the current preset's name) opens the menu.
 
 ## Automation
 
-Every tool axis, dial and effect setting is a host parameter (56 of them), so a DAW can record and play automation for
+Every tool axis, dial, the filter and every effect setting is a host parameter (61 of them), so a DAW can record and play automation for
 them. The sequence's steps and pins are saved with the project but are not automatable.
 
 ## Build

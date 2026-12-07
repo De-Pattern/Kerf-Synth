@@ -44,8 +44,9 @@ jobs:
           cp build/Kerf_artefacts/Release/Standalone/kerf.exe dist/kerf/
           cp -r build/Kerf_artefacts/Release/VST3/kerf.vst3 dist/kerf/
           cp README.md dist/kerf/README.md
+          cp docs/kerf-quick-start.pdf dist/kerf/
           cd dist && 7z a -tzip ../kerf-windows.zip kerf > /dev/null
-          cd kerf && 7z a -tzip ../../kerf-Standalone-Windows.zip kerf.exe README.md > /dev/null && 7z a -tzip ../../kerf-VST3-Windows.zip kerf.vst3 README.md > /dev/null
+          cd kerf && 7z a -tzip ../../kerf-Standalone-Windows.zip kerf.exe README.md kerf-quick-start.pdf > /dev/null && 7z a -tzip ../../kerf-VST3-Windows.zip kerf.vst3 README.md kerf-quick-start.pdf > /dev/null
       - uses: actions/upload-artifact@v4
         with:
           name: kerf-windows
@@ -82,9 +83,10 @@ jobs:
           cp build/Kerf_artefacts/Release/Standalone/kerf dist/kerf/
           cp -r build/Kerf_artefacts/Release/VST3/kerf.vst3 dist/kerf/
           cp README.md dist/kerf/README.md
+          cp docs/kerf-quick-start.pdf dist/kerf/
           tar -C dist -czf kerf-linux-x86_64.tar.gz kerf
-          tar -C dist/kerf -czf kerf-Standalone-Linux.tar.gz kerf README.md
-          tar -C dist/kerf -czf kerf-VST3-Linux.tar.gz kerf.vst3 README.md
+          tar -C dist/kerf -czf kerf-Standalone-Linux.tar.gz kerf README.md kerf-quick-start.pdf
+          tar -C dist/kerf -czf kerf-VST3-Linux.tar.gz kerf.vst3 README.md kerf-quick-start.pdf
       - uses: actions/upload-artifact@v4
         with:
           name: kerf-linux
@@ -107,14 +109,15 @@ jobs:
           cp -R build/Kerf_artefacts/Release/VST3/kerf.vst3 dist/kerf/
           cp -R build/Kerf_artefacts/Release/AU/kerf.component dist/kerf/
           cp README.md dist/kerf/README.md
+          cp docs/kerf-quick-start.pdf dist/kerf/
           # not signed with an Apple developer certificate: sign for this machine only, so the bundles are at least intact
           codesign --force --deep -s - dist/kerf/kerf.app dist/kerf/kerf.vst3 dist/kerf/kerf.component
           lipo -archs dist/kerf/kerf.app/Contents/MacOS/kerf
           ditto -c -k --keepParent dist/kerf kerf-macos.zip
           # the same three bundles one at a time, small enough for the store's upload limit
-          XZ_OPT=-9e tar -C dist/kerf -cJf kerf-macOS-Standalone.tar.xz kerf.app README.md
-          XZ_OPT=-9e tar -C dist/kerf -cJf kerf-macOS-VST3.tar.xz kerf.vst3 README.md
-          XZ_OPT=-9e tar -C dist/kerf -cJf kerf-macOS-AudioUnit.tar.xz kerf.component README.md
+          XZ_OPT=-9e tar -C dist/kerf -cJf kerf-macOS-Standalone.tar.xz kerf.app README.md kerf-quick-start.pdf
+          XZ_OPT=-9e tar -C dist/kerf -cJf kerf-macOS-VST3.tar.xz kerf.vst3 README.md kerf-quick-start.pdf
+          XZ_OPT=-9e tar -C dist/kerf -cJf kerf-macOS-AudioUnit.tar.xz kerf.component README.md kerf-quick-start.pdf
       # the same checks a DAW runs when it scans: Apple's Audio Unit validator, and pluginval on the VST3 and the Audio Unit
       - name: Validate the plugins as a host would
         run: |

@@ -3,7 +3,7 @@ cmake_minimum_required(VERSION 3.22)
 set(CMAKE_OSX_DEPLOYMENT_TARGET "11.0" CACHE STRING "Oldest macOS the build runs on")
 
 # A tagged build passes the tag's number in, so a release never carries a stale version.
-set(KERF_VERSION "0.2.0" CACHE STRING "Version shown in the menu and reported to hosts")
+set(KERF_VERSION "0.3.0" CACHE STRING "Version shown in the menu and reported to hosts")
 project(Kerf VERSION ${KERF_VERSION} LANGUAGES C CXX)
 
 set(CMAKE_CXX_STANDARD 17)
@@ -39,6 +39,7 @@ juce_add_plugin(Kerf
     COPY_PLUGIN_AFTER_BUILD FALSE
     NEEDS_WEB_BROWSER TRUE
     NEEDS_WEBVIEW2 TRUE
+    ICON_BIG "${CMAKE_CURRENT_SOURCE_DIR}/Source/Plugin/icon.png"
     PLUGIN_MANUFACTURER_CODE Dptn
     PLUGIN_CODE Kerf
     FORMATS ${KERF_FORMATS})

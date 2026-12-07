@@ -11,12 +11,12 @@ static juce::var msg(const juce::String& json) { return juce::JSON::parse(json);
 int main() {
     juce::ScopedJuceInitialiser_GUI init; std::unique_ptr<KerfProcessor> p(dynamic_cast<KerfProcessor*>(createPluginFilter()));
     p->setPlayConfigDetails(0, 2, 48000, 256); p->prepareToPlay(48000, 256);
-    check(p->getParameters().size() == kerf::kNumParams, "56 host parameters");
+    check(p->getParameters().size() == kerf::kNumParams, "61 host parameters");
     juce::MidiBuffer on; on.addEvent(juce::MidiMessage::noteOn(1, 48, 0.9f), 0); on.addEvent(juce::MidiMessage::noteOn(1, 55, 0.9f), 0);
     const double open = run(*p, 200, &on); check(open > 0.01, "sounds: rms " + juce::String(open, 4));
     // host automation: close the bore filter all the way
-    auto* bore = p->getParameters()[kerf::pBoreY]; bore->setValueNotifyingHost(1.0f); const double closed = run(*p, 200);
-    check(closed < open * 0.5, "automating bore cutoff closes the filter: rms " + juce::String(closed, 4)); bore->setValueNotifyingHost(0.5f);
+    auto* bore = p->getParameters()[kerf::pFltCut]; bore->setValueNotifyingHost(0.0f); const double closed = run(*p, 200);
+    check(closed < open * 0.5, "automating the filter cutoff closes it: rms " + juce::String(closed, 4)); bore->setValueNotifyingHost(0.5f);
     // MIDI learn: teach cc 74 to the plate's wet level, then move it
     p->handleUiMessage(msg(R"({"type":"learn","id":"plate.mix"})")); juce::MidiBuffer cc; cc.addEvent(juce::MidiMessage::controllerEvent(1, 74, 127), 0); run(*p, 30, &cc);
     check(p->learned.load() == kerf::pPlMix, "cc 74 was taught to plate.mix"); check(std::abs(p->value(kerf::pPlMix) - 1.0f) < 0.01f, "moving cc 74 moves it: " + juce::String(p->value(kerf::pPlMix), 3));

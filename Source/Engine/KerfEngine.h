@@ -23,9 +23,9 @@ struct Dly { float on = 0, mix = 0.35f, inp = 0, time = 0.32f, spread = 0.4f, fb
 struct Cut { float on = 0, amount = 0.4f, size = 0.5f, chaos = 0.3f, mix = 0.9f; };
 struct Plate { float on = 0, mix = 0.3f, pre = 0.01f, decay = 0.6f, damp = 0.35f, size = 0.5f, diff = 0.7f, mod = 0.3f, gate = 0; };
 struct Params {
-    float mode1 = 0, mode2 = 0, m1 = 31, m2 = 30, r2 = 1, mix2 = 0.3f, det = 0.3f, cut = 2400, grain = 0, grainRate = 14, glide = 0, crush = 0, noise = 0, nFreq = 9000, nTrack = 0.5f;
-    float warp = 0, blur = 0, holes = 0, fm = 0, ring = 0, mEnv = 0, mSpd = 3, atk = 0.004f, dec = 0.5f, rel = 0.5f, sus = 0.6f, envAmt = 0.5f, res = 0.15f, fmode = 0, f24 = 0, fdrive = 0, track = 0.5f;
-    float orbRate = 1, orbRad = 0.5f, orbDepth = 0.12f, orbShape = 0, poly = 8, master = 1;
+    float mode1 = 0, mode2 = 0, m1 = 31, m2 = 30, r2 = 1, mix2 = 0.3f, det = 0.3f, cut = 2400, grain = 0, form = 0, opac = 0, crush = 0, noise = 0, nFreq = 9000, nTrack = 0.5f;
+    float warp = 0, blur = 0, holes = 0, fm = 0, ring = 0, mEnv = 0, mSpd = 3, atk = 0.004f, dec = 0.5f, rel = 0.5f, sus = 0.6f, envAmt = 0.5f, res = 0.15f, fmode = 0, f24 = 1, fdrive = 0, fpost = 0, track = 0.5f, pdx = 0.5f, pde = 0, pdd = 0;
+    float orbRate = 1, orbLock = 0, orbRad = 0.5f, orbDepth = 0.12f, orbShape = 0, poly = 8, master = 1;
     Rz rz; Dly dly; Cut cutfx; Plate plate;
 };
 struct Seq { float run = 0, bpm = 110, div = 4, len = 16, inc = 1, dir = 1, jOn = 0, jShape = 0, xr = 0, an = 255, rosN = 0, rosLoop = 0, rosScr = 0, range = 24, base = 36, root = 0, mode = 2, gate = 0.5f;
@@ -65,6 +65,17 @@ struct Waves {
             case 6: r = 1 + a * 15; w = 1 - std::fabs(2 * p - 1); return w * std::sin(TAU * p * r);
             default: r = 1 + a * 15; w = std::min(1.0, 2 * (1 - p)); return w * std::sin(TAU * p * r);
         } return -std::cos(TAU * f); }
+    // the phase warp alone, for the five lines that keep the phase running forward
+    static double pdp(int s, double a, double p) { double f;
+        switch (s) {
+            case 0: { const double d = 0.5 - a * 0.49; f = p < d ? p * 0.5 / d : 0.5 + (p - d) * 0.5 / (1 - d); break; }
+            case 1: { const double k = 1 - a * 0.97, hh = p < 0.5 ? 0 : 0.5, p2 = (p - hh) * 2; f = hh + std::min(p2 / k, 1.0) * 0.5; break; }
+            case 2: f = std::min(p / (1 - a * 0.95), 1.0); break;
+            case 3: { const double d = 1 - a * 0.5; f = p < d ? p / d : 1 + (p - d) / (1 - d); break; }
+            default: { const double d = 0.5 - a * 0.45, q = std::min(p / (1 - a * 0.5), 1.0); f = q < d ? q * 0.5 / d : 0.5 + (q - d) * 0.5 / (1 - d); }
+        } return f; }
+    // the Bore dial: x picks a place along the five lines (neighbours cross-fade), d is how far the phase is bent
+    static double cz(double x, double d, double p) { const double z = x * 4; const int i = z >= 4 ? 3 : (int) z; const double fr = z - i, a = pdp(i, d, p); const double f = fr > 0.001 ? a + (pdp(i + 1, d, p) - a) * fr : a; return f - std::floor(f); }
     double osc(int md, double m, double p) const { m = m < 0 ? 0 : m > 510.999 ? 510.999 : m; const int mi = (int) m; const double fr = m - mi;
         if (md == 1) return pd(mi >> 6, ((mi & 63) + fr) / 64, p);
         const float* t = tab[md].data(); const double x = p * WN; const int i = (int) x; const size_t a = (size_t) mi * WN, b = a + WN;
@@ -81,30 +92,51 @@ struct SVF { double a = 0, b = 0, k = 1, a1 = 1, a2 = 0, a3 = 0, lp = 0, bp = 0,
     double tick(double x) { const double v3 = x - b, v1 = a1 * a + a2 * v3, v2 = b + a2 * a + a3 * v3; a = 2 * v1 - a; b = 2 * v2 - b; lp = v2; bp = v1; hp = x - k * v1 - v2; return v2; }
     double out(int md) const { return md == 0 ? lp : md == 1 ? bp * k * 0.7 : md == 2 ? hp : lp + hp; } };
 
+// the drive: a pentode pushed past its grid (see ui/engine.js)
+inline double pent(double x, double d) { const double g = 1 + d * d * 28, u = x * g * 2.2; const double y = u > 0 ? u / (1 + 0.85 * u) : ft(u * 0.75) * 1.25; return y * 0.42 / std::sqrt(g); }
+// a four-stage ladder in the diode style, feedback solved without a delay; low, band and high outputs, two or four stages deep
+struct Diode { double s1 = 0, s2 = 0, s3 = 0, s4 = 0, G = 0.1, k = 0;
+    void set(double f, double res, double sr) { const double g = std::tan(M_PI * clampd(f, 16, sr * 0.45) / sr); G = g / (1 + g); k = res * res * 3.85; }
+    double tick(double x, int md, bool deep) { const double hh = 1 - G, S = hh * (G * G * G * s1 + G * G * s2 + G * s3 + s4); double u = (x * (1 + k * 0.45) - k * S) / (1 + k * G * G * G * G); u = u >= 0 ? ft(u) : ft(u * 1.35) / 1.35;
+        double v = (u - s1) * G; const double y1 = v + s1; s1 = y1 + v; v = (y1 - s2) * G; const double y2 = v + s2; s2 = y2 + v; v = (y2 - s3) * G; const double y3 = v + s3; s3 = y3 + v; v = (y3 - s4) * G; const double y4 = v + s4; s4 = y4 + v;
+        return md == 0 ? (deep ? y4 : y2) : md == 1 ? (deep ? (y2 - 2 * y3 + y4) * 8 : (y1 - y2) * 4) : deep ? u - 4 * y1 + 6 * y2 - 4 * y3 + y4 : u - 2 * y1 + y2; } };
+
+// the ground the orbit rides: the two waves crossed, minus whatever has just been carved out
+struct Terrain { std::array<float, GX> w1 {}; std::array<float, GY> w2 {}; std::array<float, GX * GY> dent {}; double ox = 0.5, oy = 0.5, oh = 0;
+    double height(double x, double y) const { const double gx = clampd(x * GX, 0, GX - 1.001), gy = clampd(y * GY, 0, GY - 1.001); const int i = (int) gx, j = (int) gy; return 0.5 * (w1[(size_t) i] + w2[(size_t) j]) - 1.6 * dent[(size_t) (j * GX + i)]; } };
+
 struct Voice {
-    bool on = false, gate = false; int n = 60, id = -1, st = 0; double f = 261, fT = 261, v = 1, p1 = 0, p2 = 0, env = 0, fe = 0, me = 0, age = 0, nz = 0, nph = 0, gph = 0, cut = 1000, m1 = 31, m2 = 31, acc = 0; SVF f1, f2;
-    void start(int note, double vel, int ident, const Params& P, bool legato) { fT = 440 * std::pow(2.0, (note - 69) / 12.0); if (! on || ! legato) f = (P.glide > 0.001 && on) ? f : fT;
-        n = note; v = vel; id = ident; gate = true; st = 0; fe = 0; me = 1; age = 0; if (! on) { env = 0; p1 = 0; p2 = 0.25; } on = true; }
+    bool on = false, gate = false; int n = 60, id = -1, st = 0; double f = 261, fT = 261, v = 1, p1 = 0, p2 = 0, p3 = 0, env = 0, fe = 0, me = 0, age = 0, nz = 0, nph = 0, gT = 0, gE = 0, gK = 0.999, flp = 0.3, lph = 0, oh = 0, cut = 1000, m1 = 31, m2 = 31, acc = 0; Diode flt;
+    void start(int note, double vel, int ident, const Params&, bool) { fT = 440 * std::pow(2.0, (note - 69) / 12.0); f = fT;
+        n = note; v = vel; id = ident; gate = true; st = 0; fe = 0; me = 1; age = 0; if (! on) { env = 0; p1 = 0; p2 = 0.25; p3 = 0; lph = 0; gT = 0; } on = true; }
     void ctrl(const Params& P, double mod, double dt, double sr) { const bool g = gate;
-        if (st == 0) { env += dt / std::max(0.0008, (double) P.atk); if (env >= 1) { env = 1; st = 1; } }
+        if (st == 0) { env += dt / std::max(0.0004, (double) P.atk); if (env >= 1) { env = 1; st = 1; } }
         else { const double tgt = g ? P.sus : 0, tc = g ? P.dec : P.rel; env += (tgt - env) * (1 - std::exp(-dt / std::max(0.004, tc * 0.35))); }
         if (! g) { if (st == 0) st = 1; if (env < 0.0004) { on = false; env = 0; } }
         fe = st == 0 ? env : fe + ((g ? P.sus * 0.6 : 0) - fe) * (1 - std::exp(-dt / std::max(0.004, P.dec * 0.3)));
         me *= std::exp(-dt * P.mSpd); age += dt;
-        const double gl = P.glide > 0.001 ? 1 - std::exp(-dt / (P.glide * 0.25)) : 1; f += (fT - f) * gl;
-        m1 = clampd(P.m1 + P.mEnv * me + mod * P.orbDepth * 96 + acc, 0, 510.99); m2 = clampd(P.m2 - P.mEnv * 0.5 * me - mod * P.orbDepth * 64 + acc * 0.5, 0, 510.99);
-        const double oct = std::log2(f / 261.6) * P.track + P.envAmt * 6 * fe * (0.4 + 0.6 * v) + mod * P.orbDepth * 1.2;
-        cut = clampd(P.cut * std::pow(2.0, oct), 30, 18000); const double q = 0.55 + P.res * P.res * 14; f1.set(cut, q, sr); if (P.f24 > 0.001) f2.set(cut, 0.7 + P.res * 2, sr); }
-    double tick(const Params& P, const Waves& W, Rng& rng, double sr) { const double d = P.det * 0.006, inc1 = f * (1 - d) / sr, inc2 = f * P.r2 * (1 + d) / sr; double s = 0; const int md1 = (int) P.mode1, md2 = (int) P.mode2;
+        m1 = clampd(P.m1 + P.mEnv * me + mod * P.orbDepth * 128 + acc, 0, 510.99); m2 = clampd(P.m2 - P.mEnv * 0.5 * me - mod * P.orbDepth * 96 + acc * 0.5, 0, 510.99);
+        const double oct = std::log2(f / 261.6) * P.track + P.envAmt * 6 * fe * (0.4 + 0.6 * v) + mod * P.orbDepth * 0.5;
+        cut = clampd(P.cut * std::pow(2.0, oct), 30, 18000); flt.set(cut, P.res, sr); }
+    double tick(const Params& P, const Waves& W, Rng& rng, double sr, Terrain& E) { const double d = P.det * 0.006, inc1 = f * (1 - d) / sr, inc2 = f * P.r2 * (1 + d) / sr; double s = 0, a1 = m1, a2 = m2, pm = 0; const int md1 = (int) P.mode1, md2 = (int) P.mode2;
+        if (P.orbLock > 0) { // the orbit turns in step with the note, so the terrain itself is read as sound
+            lph += inc1 * P.orbLock; if (lph >= 4096) lph -= 4096; const double a = TAU * lph, rr = P.orbRad * 0.46; const int os = (int) P.orbShape, kk = os == 1 ? 2 : os == 2 ? 3 : 1; const double sp = os == 3 ? 0.5 + 0.5 * std::cos(a * 0.21) : 1;
+            const double ox = 0.5 + rr * std::cos(a) * sp, oy = 0.5 + rr * std::sin(a * kk + (kk > 1 ? 0.6 : 0)) * sp; oh += (E.height(ox, oy) - oh) * 0.6; const double md = oh * P.orbDepth;
+            a1 = clampd(a1 + md * 128, 0, 510.99); a2 = clampd(a2 - md * 96, 0, 510.99); pm = md * 0.12; E.ox = ox; E.oy = oy; E.oh = oh; }
+        const double pdd = clampd(P.pdd + (P.pde >= 0 ? P.pde * fe : -P.pde * (1 - fe)), 0, 1), fmI = P.fm * 0.3 * std::min(1.0, 520 / f); double fs = 1, fl = 0;
+        if (P.form > 0.001) { const double deep = clampd((P.form - 0.7) / 0.3, 0, 1); flp += (6.5 + 2.5 * std::sin(age * 1.9)) / sr; if (flp >= 1) flp -= 1; fl = deep * (0.5 - 0.5 * std::cos(TAU * flp)); fs = std::pow(2.0, P.form * 2 + fl * 0.12); }
         for (int k = 0; k < 2; ++k) { p1 += inc1 * 0.5; if (p1 >= 1) p1 -= 1; p2 += inc2 * 0.5; if (p2 >= 1) p2 -= 1;
-            const double o2 = W.osc(md2, m2, p2); double ph = p1 + P.fm * 0.6 * o2; ph -= std::floor(ph);
-            const double o1 = W.osc(md1, m1, ph); s += o1 * (1 - P.mix2) * (1 - P.ring) + o2 * P.mix2 * (1 - P.ring * 0.6) + o1 * o2 * P.ring * 1.4; }
-        s *= 0.5;
+            double ph = p1 + pm + fmI * std::sin(TAU * 2 * p1); ph -= std::floor(ph); double q2 = p2, w1 = 1, w2 = 1;
+            if (fs > 1.001) { double t = ph * ph; w1 = 1 - t * t; ph *= fs; ph -= std::floor(ph); t = q2 * q2; w2 = 1 - t * t; q2 *= fs; q2 -= std::floor(q2); }
+            if (pdd > 0.001) { ph = Waves::cz(P.pdx, pdd, ph); q2 = Waves::cz(P.pdx, pdd * 0.6, q2); }
+            const double base = W.osc(md1, a1, ph) * w1 * (1 - P.mix2) + W.osc(md2, a2, q2) * w2 * P.mix2;
+            if (P.ring > 0.001) { p3 += inc1 * 1.25; if (p3 >= 1) p3 -= 1; s += base * (1 - P.ring + P.ring * 1.5 * std::sin(TAU * p3)); } else s += base; }
+        s *= 0.5 * (1 - fl * 0.55);
         if (P.noise > 0.001) { nph += P.nFreq * (1 + (n - 60) * P.nTrack * 0.02) / sr; if (nph >= 1) { nph -= 1; nz = rng.next() * 2 - 1; } s += nz * P.noise; }
-        if (P.grain > 0.005) { gph += P.grainRate / sr; if (gph >= 1) { gph -= 1; p1 = rng.next() * P.grain * 0.5; p2 = rng.next() * P.grain; }
-            const double w = std::sin(M_PI * std::min(1.0, gph / (1 - P.grain * 0.8))); s *= 1 - P.grain + P.grain * w * w * 1.6; }
-        if (P.fdrive > 0.001) s = ft(s * (1 + P.fdrive * 5)) / (1 + P.fdrive * 1.2);
-        const int fm = (int) P.fmode; f1.tick(s); double y = f1.out(fm); if (P.f24 > 0.001) { f2.tick(y); y += P.f24 * (f2.out(fm) - y); }
+        if (P.grain > 0.005) { const double g = P.grain; if (--gT <= 0) { const double rate = 1.5 * std::pow(45.0, g), jit = 1.5 - 1.1 * g; gT = sr / rate * (1 - jit * 0.5 + jit * rng.next()); gE = 1; gK = std::exp(-1 / (sr / rate * (0.28 - 0.12 * g))); p1 = rng.next() * 0.5; p2 = rng.next(); }
+            const double dp = std::min(1.0, std::sqrt(g) * 1.6); s *= 1 - dp + dp * gE * 1.9; gE *= gK; }
+        const bool post = P.fpost > 0.5f; if (P.fdrive > 0.001 && ! post) s = pent(s, P.fdrive);
+        double y = flt.tick(s, (int) P.fmode, P.f24 > 0.5f); if (P.fdrive > 0.001 && post) y = pent(y, P.fdrive);
         return ft(y * 1.2) * env * env * (0.35 + 0.65 * v); }
 };
 
@@ -112,11 +144,16 @@ inline void fft(double* re, double* im, int n) { for (int i = 1, j = 0; i < n; +
     for (int len = 2; len <= n; len <<= 1) { const double a = -TAU / len, wr = std::cos(a), wi = std::sin(a); for (int i = 0; i < n; i += len) { double cr = 1, ci = 0; for (int k = 0; k < len / 2; ++k) { const int x = i + k, y = x + len / 2; const double tr = re[y] * cr - im[y] * ci, ti = re[y] * ci + im[y] * cr; re[y] = re[x] - tr; im[y] = im[x] - ti; re[x] += tr; im[x] += ti; const double t = cr * wr - ci * wi; ci = cr * wi + ci * wr; cr = t; } } } }
 
 struct Putty { static constexpr int H = FN / 2 + 1;
-    std::array<float, FN> inb {}, win {}; std::array<float, FN * 2> out {}; std::array<double, FN> re {}, im {}; std::array<float, H> mag {}, frq {}, lastPh {}, sum {}, om {}, of {}, hold {}; int w = 0, r = 0, c = 0; double amt = 0;
+    std::array<float, FN> inb {}, win {}; std::array<float, FN * 2> out {}; std::array<double, FN> re {}, im {}; std::array<float, H> mag {}, frq {}, lastPh {}, sum {}, om {}, of {}, hold {}, pk {}; int w = 0, r = 0, c = 0; double amt = 0;
     Putty() { for (int i = 0; i < FN; ++i) win[(size_t) i] = float(0.5 - 0.5 * std::cos(TAU * i / FN)); }
     void frame(const Params& P) { const double ex = TAU * HOP / FN;
         for (int i = 0; i < FN; ++i) { re[(size_t) i] = inb[(size_t) ((w + i) % FN)] * win[(size_t) i]; im[(size_t) i] = 0; } fft(re.data(), im.data(), FN);
         for (int k = 0; k < H; ++k) { const double m = std::hypot(re[(size_t) k], im[(size_t) k]), ph = std::atan2(im[(size_t) k], re[(size_t) k]); double d = ph - lastPh[(size_t) k] - k * ex; lastPh[(size_t) k] = (float) ph; d -= TAU * std::floor(d / TAU + 0.5); mag[(size_t) k] = (float) m; frq[(size_t) k] = float(k + d / ex); }
+        if (P.opac > 0.001) { // opacity: the partials are picked out, rounded and pressed toward one level; everything between them fades
+            const double o = P.opac, fade = (1 - o) * (1 - o); double top = 1e-9; for (int k = 2; k < H - 2; ++k) if (mag[(size_t) k] > top) top = mag[(size_t) k]; const double ref = top * 0.5, e = 1 - 0.65 * o;
+            for (int k = 0; k < H; ++k) pk[(size_t) k] = (float) fade;
+            for (int k = 2; k < H - 2; ++k) { const size_t K = (size_t) k; if (mag[K] > mag[K - 1] && mag[K] >= mag[K + 1] && mag[K] > mag[K - 2] && mag[K] >= mag[K + 2] && mag[K] > top * 0.003) { const float c = float(std::pow(mag[K] / ref, e) * ref / mag[K]); pk[K] = c; if (pk[K - 1] < c * 0.7f) pk[K - 1] = c * 0.7f; if (pk[K + 1] < c * 0.7f) pk[K + 1] = c * 0.7f; } }
+            for (int k = 0; k < H; ++k) mag[(size_t) k] *= pk[(size_t) k]; }
         const double s = std::pow(2.0, P.warp * 0.75), dec = P.blur > 0.001 ? std::pow((double) P.blur, 0.35) * 0.985 + (P.blur > 0.97 ? 0.015 : 0) : 0; const int pm = ((((int) P.m1) >> 2) & 31) | 1;
         om.fill(0); of.fill(0);
         for (int k = 1; k < H; ++k) { const int j = (int) std::floor(k * s + P.warp * P.warp * 12 * std::sin(k * 0.05) + 0.5); if (j > 0 && j < H && mag[(size_t) k] > om[(size_t) j]) { om[(size_t) j] = mag[(size_t) k]; of[(size_t) j] = float(frq[(size_t) k] * s); } }
@@ -126,7 +163,7 @@ struct Putty { static constexpr int H = FN / 2 + 1;
         for (int k = 1; k < FN / 2; ++k) { re[(size_t) (FN - k)] = re[(size_t) k]; im[(size_t) (FN - k)] = -im[(size_t) k]; }
         fft(re.data(), im.data(), FN); const double g = 1 / (FN * 1.5);
         for (int i = 0; i < FN; ++i) out[(size_t) ((r + i) % (FN * 2))] += float(re[(size_t) i] * win[(size_t) i] * g); }
-    double tick(double x, const Params& P) { const double want = (std::fabs(P.warp) > 0.01 || P.blur > 0.01 || P.holes > 0.01) ? 1 : 0; amt += (want - amt) * 0.0004; if (amt < 0.0005 && want == 0) return x;
+    double tick(double x, const Params& P) { const double want = (std::fabs(P.warp) > 0.01 || P.blur > 0.01 || P.holes > 0.01 || P.opac > 0.01) ? 1 : 0; amt += (want - amt) * 0.0004; if (amt < 0.0005 && want == 0) return x;
         inb[(size_t) w] = (float) x; w = (w + 1) % FN; const double y = out[(size_t) r]; out[(size_t) r] = 0; r = (r + 1) % (FN * 2);
         if (++c >= HOP) { c = 0; frame(P); } return x * (1 - amt) + y * amt; }
 };
@@ -217,28 +254,29 @@ public:
     void noteOn(int n, float vel) { on(n, vel, n, 0); }
     void noteOff(int n) { off(n, n); }
     void panic() { for (auto& v : voices) { v.on = false; v.gate = false; v.env = 0; } }
-    void setDent(const float* d) { std::memcpy(dent.data(), d, sizeof(float) * GX * GY); }
+    void setDent(const float* d) { std::memcpy(T.dent.data(), d, sizeof(float) * GX * GY); }
     void seqReset(const Seq& S) { cnt = 256 - (int) S.inc; }
     // one block: P and S are the current parameters, held by the caller
     void process(const Params& P, const Seq& S, float* L, float* R, int n) {
         const Waves& W = waves();
-        if (P.mode1 != wM1 || P.mode2 != wM2 || P.m1 != wA || P.m2 != wB) { wM1 = P.mode1; wM2 = P.mode2; wA = P.m1; wB = P.m2; for (int i = 0; i < GX; ++i) w1[(size_t) i] = (float) W.osc((int) P.mode1, P.m1, (i + 0.5) / GX); for (int j = 0; j < GY; ++j) w2[(size_t) j] = (float) W.osc((int) P.mode2, P.m2, (j + 0.5) / GY); }
+        if (P.mode1 != wM1 || P.mode2 != wM2 || P.m1 != wA || P.m2 != wB) { wM1 = P.mode1; wM2 = P.mode2; wA = P.m1; wB = P.m2; for (int i = 0; i < GX; ++i) T.w1[(size_t) i] = (float) W.osc((int) P.mode1, P.m1, (i + 0.5) / GX); for (int j = 0; j < GY; ++j) T.w2[(size_t) j] = (float) W.osc((int) P.mode2, P.m2, (j + 0.5) / GY); }
         const bool run = S.run > 0.5f; if (run && ! wasRun) { sT = 0; cnt = S.dir < 0 ? 0 : 256 - (int) S.inc; } if (! run && wasRun && sNote >= 0) { off(sNote, 1000); sNote = -1; } wasRun = run;
         spb = sr * 60 / clampd(S.bpm, 20, 400) / std::max(1.0, (double) S.div);
         for (int i = 0; i < n; ++i) {
             if (run) { if (sT <= 0) { sT += spb; seqStep(P, S); } sT--; if (sNote >= 0 && (sOff -= 1) <= 0) { off(sNote, 1000); sNote = -1; } }
             if (cc-- <= 0) { cc = CTRL - 1; const double dt = CTRL / sr;
-                oph += dt * P.orbRate; if (oph > 1e6) oph -= 1e6; const double a = TAU * oph, rr = P.orbRad * 0.46; const int os = (int) P.orbShape, kk = os == 1 ? 2 : os == 2 ? 3 : 1; const double sp = os == 3 ? 0.5 + 0.5 * std::cos(a * 0.21) : 1;
-                ox = 0.5 + rr * std::cos(a) * sp; oy = 0.5 + rr * std::sin(a * kk + (kk > 1 ? 0.6 : 0)) * sp; oh += (height(ox, oy) - oh) * 0.5;
-                for (auto& v : voices) if (v.on) v.ctrl(P, oh, dt, sr); }
-            double s = 0; int act = 0; for (auto& v : voices) if (v.on) { s += v.tick(P, W, rng, sr); ++act; } s *= 0.5;
+                const bool lock = P.orbLock > 0;
+                if (! lock) { oph += dt * P.orbRate; if (oph > 1e6) oph -= 1e6; const double a = TAU * oph, rr = P.orbRad * 0.46; const int os = (int) P.orbShape, kk = os == 1 ? 2 : os == 2 ? 3 : 1; const double sp = os == 3 ? 0.5 + 0.5 * std::cos(a * 0.21) : 1;
+                    T.ox = 0.5 + rr * std::cos(a) * sp; T.oy = 0.5 + rr * std::sin(a * kk + (kk > 1 ? 0.6 : 0)) * sp; T.oh += (T.height(T.ox, T.oy) - T.oh) * 0.5; }
+                for (auto& v : voices) if (v.on) v.ctrl(P, lock ? 0 : T.oh, dt, sr); }
+            double s = 0; int act = 0; for (auto& v : voices) if (v.on) { s += v.tick(P, W, rng, sr, T); ++act; } s *= 0.5;
             if (P.crush > 0.01) { crC += 1 / (1 + P.crush * P.crush * 60); if (crC >= 1) { crC -= 1; const double q = std::pow(2.0, 12 - P.crush * 9); crH = std::floor(s * q + 0.5) / q; } s = crH; }
             s = putty->tick(s, P);
             double l = s, r = s; if (ping > 0) { const double pg = (rng.next() * 2 - 1) * ping; l += pg; r += pg; ping *= 0.992; if (ping < 0.001) ping = 0; }
             if (P.rz.on > 0.5f) { res->tick(l, r, P.rz, f0, S, sr); l = res->l; r = res->r; }
             fx.f0 = f0; fx.tick(l, r, P); l = ft(fx.l * P.master * 1.4) / 1.4 * 1.2; r = ft(fx.r * P.master * 1.4) / 1.4 * 1.2;
             L[i] = (float) l; R[i] = (float) r; ms += l * l + r * r; mn = act; }
-        mt += n; if (mt >= sr / 30) { viz.rms = (float) std::sqrt(ms / (2 * mt)); viz.active = mn; viz.ox = (float) ox; viz.oy = (float) oy; viz.oh = (float) oh; viz.step = run ? step : -1; viz.cnt = cnt; viz.note = note; viz.rzOn = P.rz.on > 0.5f;
+        mt += n; if (mt >= sr / 30) { viz.rms = (float) std::sqrt(ms / (2 * mt)); viz.active = mn; viz.ox = (float) T.ox; viz.oy = (float) T.oy; viz.oh = (float) T.oh; viz.step = run ? step : -1; viz.cnt = cnt; viz.note = note; viz.rzOn = P.rz.on > 0.5f;
             for (int b = 0; b < 5; ++b) viz.bus[b] = bus[b]; for (int b = 0; b < NB; ++b) viz.bands[b] = float(res->env[(size_t) b] / res->mx); mt = 0; ms = 0; }
     }
 private:
@@ -247,7 +285,6 @@ private:
                 if (v == nullptr) { v = &voices[0]; for (int i = 1; i < lim; ++i) { auto& c = voices[(size_t) i]; if ((int) c.gate < (int) v->gate || (c.gate == v->gate && c.age > v->age)) v = &c; } } } }
         v->acc = acc; v->start(n, vel, id, P, P.poly <= 1 && v->gate); f0 = 440 * std::pow(2.0, (n - 69) / 12.0); }
     void off(int n, int id) { for (auto& v : voices) if (v.on && v.id == id && v.n == n) v.gate = false; }
-    double height(double x, double y) const { const double gx = clampd(x * GX, 0, GX - 1.001), gy = clampd(y * GY, 0, GY - 1.001); const int i = (int) gx, j = (int) gy; return 0.5 * (w1[(size_t) i] + w2[(size_t) j]) - 1.6 * dent[(size_t) (j * GX + i)]; }
     void seqStep(const Params& P, const Seq& S) { if (sNote >= 0) { off(sNote, 1000); sNote = -1; }
         const int inc = (int) S.inc; cnt = (cnt + (S.dir < 0 ? 256 - inc : inc)) & 255; const int len = (int) clampd(S.len, 1, 64), a = cnt % len; step = a;
         const int b0 = S.steps[(size_t) a], b1 = S.jOn > 0.5f ? waves().jena[(size_t) ((int) S.jShape & 15)][(size_t) b0] : b0, b2 = b1 ^ ((int) S.xr & 255), b3 = b2 & (int) S.an & 255; int b4 = b3;
@@ -263,7 +300,7 @@ public:
     void bind(const Params* p) { lastP = p; }
 private:
     double sr = 48000; std::array<Voice, MAXV> voices; std::unique_ptr<Putty> putty; std::unique_ptr<Reson> res; Fx fx; Rng rng; const Params* lastP = nullptr;
-    std::array<float, GX * GY> dent {}; std::array<float, GX> w1 {}; std::array<float, GY> w2 {}; float wM1 = -1, wM2 = -1, wA = -1, wB = -1;
-    double oph = 0, ox = 0.5, oy = 0.5, oh = 0, crH = 0, crC = 0, ms = 0, f0 = 220, ping = 0, sT = 0, sOff = 0, spb = 1e9; int cc = 0, mt = 0, mn = 0, cnt = 0, sNote = -1, step = -1, note = -1, bus[5] {}; bool wasRun = false; std::array<uint8_t, 64> reg {};
+    Terrain T; float wM1 = -1, wM2 = -1, wA = -1, wB = -1;
+    double oph = 0, crH = 0, crC = 0, ms = 0, f0 = 220, ping = 0, sT = 0, sOff = 0, spb = 1e9; int cc = 0, mt = 0, mn = 0, cnt = 0, sNote = -1, step = -1, note = -1, bus[5] {}; bool wasRun = false; std::array<uint8_t, 64> reg {};
 };
 }
