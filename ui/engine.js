@@ -18,7 +18,8 @@ class Diode { constructor() { this.s1 = 0; this.s2 = 0; this.s3 = 0; this.s4 = 0
   set(f, res) { const g = Math.tan(Math.PI * clamp(f, 16, SR * 0.45) / SR); this.G = g / (1 + g); this.k = res * res * 3.85; }
   tick(x, md, deep) { const G = this.G, h = 1 - G, k = this.k, S = h * (G * G * G * this.s1 + G * G * this.s2 + G * this.s3 + this.s4); let u = (x * (1 + k * 0.45) - k * S) / (1 + k * G * G * G * G); u = u >= 0 ? ft(u) : ft(u * 1.35) / 1.35;
     let v = (u - this.s1) * G; const y1 = v + this.s1; this.s1 = y1 + v; v = (y1 - this.s2) * G; const y2 = v + this.s2; this.s2 = y2 + v; v = (y2 - this.s3) * G; const y3 = v + this.s3; this.s3 = y3 + v; v = (y3 - this.s4) * G; const y4 = v + this.s4; this.s4 = y4 + v;
-    return md === 0 ? (deep ? y4 : y2) : md === 1 ? (deep ? (y2 - 2 * y3 + y4) * 8 : (y1 - y2) * 4) : deep ? u - 4 * y1 + 6 * y2 - 4 * y3 + y4 : u - 2 * y1 + y2; } }
+    // the band and high outputs ring harder than the low one, so they are eased back as resonance rises
+    return md === 0 ? (deep ? y4 : y2) : md === 1 ? (deep ? (y2 - 2 * y3 + y4) * 8 : (y1 - y2) * 4) / (1 + k * 0.55) : (deep ? u - 4 * y1 + 6 * y2 - 4 * y3 + y4 : u - 2 * y1 + y2) / (1 + k * 0.25); } }
 
 class Voice {
   constructor() { this.on = false; this.gate = false; this.n = 60; this.f = 261; this.fT = 261; this.v = 1; this.p1 = 0; this.p2 = 0; this.p3 = 0; this.env = 0; this.st = 0; this.fe = 0; this.me = 0; this.age = 0; this.id = -1;

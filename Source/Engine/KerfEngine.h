@@ -99,7 +99,7 @@ struct Diode { double s1 = 0, s2 = 0, s3 = 0, s4 = 0, G = 0.1, k = 0;
     void set(double f, double res, double sr) { const double g = std::tan(M_PI * clampd(f, 16, sr * 0.45) / sr); G = g / (1 + g); k = res * res * 3.85; }
     double tick(double x, int md, bool deep) { const double hh = 1 - G, S = hh * (G * G * G * s1 + G * G * s2 + G * s3 + s4); double u = (x * (1 + k * 0.45) - k * S) / (1 + k * G * G * G * G); u = u >= 0 ? ft(u) : ft(u * 1.35) / 1.35;
         double v = (u - s1) * G; const double y1 = v + s1; s1 = y1 + v; v = (y1 - s2) * G; const double y2 = v + s2; s2 = y2 + v; v = (y2 - s3) * G; const double y3 = v + s3; s3 = y3 + v; v = (y3 - s4) * G; const double y4 = v + s4; s4 = y4 + v;
-        return md == 0 ? (deep ? y4 : y2) : md == 1 ? (deep ? (y2 - 2 * y3 + y4) * 8 : (y1 - y2) * 4) : deep ? u - 4 * y1 + 6 * y2 - 4 * y3 + y4 : u - 2 * y1 + y2; } };
+        return md == 0 ? (deep ? y4 : y2) : md == 1 ? (deep ? (y2 - 2 * y3 + y4) * 8 : (y1 - y2) * 4) / (1 + k * 0.55) : (deep ? u - 4 * y1 + 6 * y2 - 4 * y3 + y4 : u - 2 * y1 + y2) / (1 + k * 0.25); } };
 
 // the ground the orbit rides: the two waves crossed, minus whatever has just been carved out
 struct Terrain { std::array<float, GX> w1 {}; std::array<float, GY> w2 {}; std::array<float, GX * GY> dent {}; double ox = 0.5, oy = 0.5, oh = 0;
