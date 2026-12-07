@@ -10,7 +10,7 @@ const NOTE = n => ['C', 'C♯', 'D', 'D♯', 'E', 'F', 'F♯', 'G', 'G♯', 'A',
 
 function mkSlider(parent, o) {
   const row = document.createElement('div'); row.className = 'srow';
-  row.innerHTML = '<span class="lab">' + o.label + '</span><button class="sl grab" aria-label="' + o.label + '. Drag left and right."><span style="left:0;right:0;top:50%;height:1px;background:#cdc4d2"></span><span class="sf" style="left:0;top:50%;height:1px;background:#74688a"></span><span class="sk" style="top:calc(50% - 7px);width:18px;height:14px;margin-left:-9px;border-radius:4px 5px 4px 6px;border:1.4px solid #3a3540;box-sizing:border-box;background:#f7f5f0"></span></button><span class="num sv" style="font-size:19px;width:46px;text-align:right"></span>';
+  row.innerHTML = '<span class="lab">' + o.label + '</span><button class="sl grab" aria-label="' + o.label + '. Drag left and right."><span class="tr"></span><span class="sf"></span><span class="sk"></span></button><span class="num sv" style="font-size:19px;width:46px;text-align:right"></span>';
   parent.appendChild(row);
   const el = row.querySelector('.sl'), to01 = v => o.log ? Math.log(v / o.min) / Math.log(o.max / o.min) : (v - o.min) / (o.max - o.min);
   const from01 = t => { const v = o.log ? o.min * Math.pow(o.max / o.min, t) : o.min + (o.max - o.min) * t; return o.int ? Math.round(v) : v; };
