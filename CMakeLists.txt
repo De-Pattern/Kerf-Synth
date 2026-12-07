@@ -3,7 +3,7 @@ cmake_minimum_required(VERSION 3.22)
 set(CMAKE_OSX_DEPLOYMENT_TARGET "11.0" CACHE STRING "Oldest macOS the build runs on")
 
 # A tagged build passes the tag's number in, so a release never carries a stale version.
-set(KERF_VERSION "0.3.1" CACHE STRING "Version shown in the menu and reported to hosts")
+set(KERF_VERSION "0.3.2" CACHE STRING "Version shown in the menu and reported to hosts")
 project(Kerf VERSION ${KERF_VERSION} LANGUAGES C CXX)
 
 set(CMAKE_CXX_STANDARD 17)
