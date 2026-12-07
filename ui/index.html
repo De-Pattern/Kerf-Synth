@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>kerf</title>
+<link rel="icon" href="data:,">
+<style>
+/*FONTS*/
+@font-face{font-family:'Inter Tight';src:url(fonts/InterTight.ttf);font-weight:100 900;font-style:normal}
+@font-face{font-family:Newsreader;src:url(fonts/Newsreader-Italic.ttf);font-weight:200 800;font-style:italic}
+/*/FONTS*/
+/* kerf: eggshell and platinum ground, warm ink, faded purple for outlines and titles, a deep orange glow on what is live */
+:root{--bg:#dcd4c0;--paper:#e7dfcc;--hi:#f1ead8;--line:#c3b9c6;--pur:#74688a;--ink:#3a3540;--grey:#7d7682;--dim:#aaa2a8;--or:#cf5f24;--glow:rgba(226,112,40,.42);--glass:#241a14}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family:'Inter Tight',system-ui,sans-serif;overflow:hidden}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+button:focus-visible{outline:1px solid var(--or);outline-offset:3px}
+.lab{font-size:12px;font-weight:500;letter-spacing:.12em;text-transform:uppercase;color:var(--pur)}
+.num{font-family:Newsreader,serif;font-style:italic;font-size:24px;color:var(--ink)}
+.grab{cursor:grab;touch-action:none;user-select:none}.grab:active{cursor:grabbing}
+#stage{position:absolute;left:0;top:0;width:1280px;height:830px;box-sizing:border-box;padding:28px;transform-origin:0 0;background:radial-gradient(ellipse at 50% 30%,#e6dfcc 0%,#dcd4c0 60%,#d2c9b4 100%);display:flex;flex-direction:column;gap:18px}
+.org{border:1px solid var(--line);border-radius:14px 18px 15px 20px/18px 14px 20px 15px;background:var(--paper)}
+.chip{height:44px;padding:0 12px;border:1px solid var(--line);border-radius:11px 13px 11px 14px/13px 11px 14px 11px;background:var(--paper);box-shadow:0 1px 0 #f6f0e0 inset,0 1px 2px rgba(80,60,90,.08)}
+.chip[aria-pressed=true]{background:var(--hi);border-color:#dc8d5c;color:var(--ink);box-shadow:0 0 0 1px rgba(207,95,36,.18),0 0 14px var(--glow),0 1px 0 #fff inset}
+.lamp{display:inline-block;width:9px;height:9px;border-radius:50%;background:#d3cabb;border:1px solid #b6ab9c;box-sizing:border-box;flex:none}
+.lamp.on{background:#ff8a3c;border-color:#d96a25;box-shadow:0 0 8px 2px rgba(255,130,50,.65)}
+.crt{background:var(--glass);border:2px solid #c2b8a6;border-radius:8px;box-shadow:inset 0 0 14px #000,0 1px 0 #fff,0 -1px 0 #a99f90;color:#ff9a4a;text-shadow:0 0 7px rgba(255,140,60,.85);font-variant-numeric:tabular-nums}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+#top{height:56px;display:flex;align-items:center;gap:18px;border-bottom:1px solid var(--line);flex:none}
+#main{flex:1;display:flex;gap:24px;min-height:0}
+#left{width:200px;display:flex;flex-direction:column;gap:12px}
+.mat{height:35px;display:flex;align-items:center;gap:12px;text-align:left;border-bottom:1px solid #cfc6bd;width:100%}
+.mat i{width:13px;height:13px;border-radius:3px 4px 3px 5px;border:1.5px solid var(--dim);flex:none;box-sizing:border-box}
+.mat b{font-family:Newsreader,serif;font-style:italic;font-weight:400;font-size:21px;color:var(--grey)}
+.mat[aria-pressed=true] i{background:#ff8a3c;border-color:#d96a25;box-shadow:0 0 8px 1px var(--glow)}.mat[aria-pressed=true] b{color:var(--ink)}
+.mat .lab{margin-left:auto;font-size:11px}
+.row3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}.row3 .chip,.row4 .chip,.row2 .chip{padding:0;height:32px;font-size:11px}
+.row4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}.row2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+
+#mid{flex:1;display:flex;flex-direction:column;gap:14px;min-width:0}
+/* the screen: a moulded bezel with four screws, a pale glass with a faint graticule */
+#bezel{position:relative;width:736px;height:410px;box-sizing:border-box;padding:10px;border-radius:20px;background:linear-gradient(#d9d1bd,#c8bfaa);border:1px solid #bdb3a6;box-shadow:0 1px 0 #fff inset,0 -2px 3px rgba(90,70,60,.12) inset,0 6px 16px rgba(90,70,80,.12)}
+#bezel .scr{position:absolute;width:7px;height:7px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#f4efe4,#a59b8c);box-shadow:0 0 0 1px #9c9285}
+#surf{width:714px;height:388px;overflow:hidden;display:block;border-radius:11px;border:1px solid #b9aeb9;box-shadow:inset 0 2px 10px rgba(70,50,80,.22),inset 0 0 40px rgba(150,120,90,.10);
+ background:repeating-linear-gradient(0deg,rgba(116,104,138,.07) 0 1px,transparent 1px 43px),repeating-linear-gradient(90deg,rgba(116,104,138,.07) 0 1px,transparent 1px 51px),radial-gradient(ellipse at 50% 45%,#efe8d6,#e3dbc7)}
+#brushes{position:absolute;left:22px;top:22px;display:flex;flex-direction:column;gap:4px;padding:4px;background:var(--paper);border:1px solid var(--line);border-radius:12px 14px 12px 15px/14px 12px 15px 12px}
+#brushes button{width:42px;height:42px;display:flex;align-items:center;justify-content:center;border-radius:9px;color:var(--grey);position:relative}
+#brushes button[aria-pressed=true]{background:var(--hi);color:var(--or);box-shadow:0 0 12px var(--glow),0 0 0 1px #dc8d5c}
+.edge{position:absolute;pointer-events:none;font-size:11px}
+#orbs{display:flex;justify-content:space-between}
+.orbG{display:flex;align-items:center;gap:14px}
+.orb{position:relative;flex:none;width:118px;height:118px;border-radius:50%}
+.orb span{position:absolute;border-radius:50%}.orb svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
+.orbT{display:flex;flex-direction:column;gap:5px;width:128px;white-space:nowrap}
+
+#right{width:240px;display:flex;flex-direction:column;gap:9px}
+#rzView{display:flex;align-items:flex-end;gap:5px;height:96px;padding:12px 12px 10px;box-sizing:border-box;flex:none}#rzView i{flex:1 1 0;min-height:2px;border-radius:2px 2px 0 0;background:#8d819f}#rzView i.hot{background:#ff8a3c;box-shadow:0 0 8px rgba(255,130,50,.6)}
+.mdot{display:none;position:absolute;right:3px;top:3px;width:7px;height:7px;border-radius:50%;background:#ff8a3c;box-shadow:0 0 6px rgba(255,130,50,.8)}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:6px;overflow:hidden;background:var(--paper)}.seg button{width:20px;height:20px;font-size:9.5px;font-weight:600;letter-spacing:.06em;color:var(--grey);text-transform:uppercase}.seg button+button{border-left:1px solid var(--line)}.seg button[aria-pressed=true]{background:var(--hi);color:var(--or);box-shadow:inset 0 0 8px var(--glow)}
+.band{position:relative;flex:1 1 0;height:100%}.band span{position:absolute;left:50%}
+.srow{display:flex;align-items:center;gap:8px;height:34px}.srow .lab{width:66px;white-space:nowrap}.sl{position:relative;height:34px;flex:1;display:block}.sl span{position:absolute}
+
+/* dials: a fluted bakelite knob with a white pointer, on an engraved plate */
+.dial{display:flex;flex-direction:column;align-items:center;gap:1px;width:58px}#mXor,#mAnd{flex:1 1 0}#mDac{flex:1.65 1 0}
+.dk{position:relative;width:54px;height:54px;border-radius:50%;background:radial-gradient(circle at 50% 40%,#f1ead8,#d6cdb9);box-shadow:0 0 0 1px #b9ae9f,0 1px 0 1px #f3eddd}
+.dk svg{position:absolute;inset:0}
+.dk i{position:absolute;inset:9px;border-radius:50%;background:repeating-conic-gradient(#191411 0 7deg,#3b322b 7deg 15deg);box-shadow:0 3px 6px rgba(40,25,20,.45)}
+.dk i::after{content:"";position:absolute;inset:4px;border-radius:50%;background:radial-gradient(circle at 36% 28%,#6a5e55,#231c18 62%,#16110e)}
+.dk i::before{content:"";position:absolute;left:50%;top:1px;width:2.5px;height:13px;margin-left:-1.25px;background:#f6f1e6;border-radius:1px;z-index:1}
+.dial .lab{font-size:10px;letter-spacing:.08em;white-space:nowrap}.dial .num{font-size:16px;line-height:16px;white-space:nowrap}
+
+#seqPg{flex:1;display:none;gap:20px;min-height:0}
+.mod{flex:1.1 1 0;min-width:0;position:relative;padding:8px 5px 6px;display:flex;flex-direction:column;gap:6px;align-items:center;border:1px solid var(--line);border-radius:9px;background:linear-gradient(#ebe4d2,#dfd7c3);box-shadow:0 1px 0 #f6f0e0 inset}
+.mod::before,.mod::after{content:"";position:absolute;top:5px;width:5px;height:5px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#f4efe4,#a59b8c);box-shadow:0 0 0 1px #a99f92}.mod::before{left:5px}.mod::after{right:5px}
+.mod h4{margin:0;font-size:11px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;color:var(--pur)}
+.mod .sub{font-size:9.5px;letter-spacing:.08em;color:var(--dim);text-transform:uppercase;margin-top:-5px}
+.busL{display:flex;gap:3px}.busL .lamp{width:7px;height:7px}
+.bit{width:11px;height:26px;border:1px solid #bfb5a8;border-radius:3px;background:linear-gradient(#f1ead8,#e4ddce);display:flex;align-items:flex-start;justify-content:center;padding-top:3px;box-sizing:border-box;box-shadow:0 2px 0 #c9c0b1}
+.bit[aria-pressed=true]{box-shadow:0 1px 0 #c9c0b1;transform:translateY(1px)}
+.bit .lamp{width:6px;height:6px}
+.tog{width:44px;height:22px;border-radius:11px;border:1px solid #bfb5a8;background:#ded6c6;position:relative;box-shadow:inset 0 1px 3px rgba(60,40,50,.25)}
+.tog::after{content:"";position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,#b9ae9f);box-shadow:0 1px 2px rgba(0,0,0,.35);transition:left .08s}
+.tog[aria-pressed=true]::after{left:24px}.tog[aria-pressed=true]{background:#f3c9a8;border-color:#dc8d5c;box-shadow:inset 0 1px 3px rgba(60,40,50,.2),0 0 10px var(--glow)}
+#steps{display:grid;grid-template-columns:repeat(16,minmax(0,1fr));gap:4px 3px;flex:1;min-height:0}
+.st{position:relative;border:1px solid #d8d0d6;border-radius:6px;background:var(--paper);touch-action:none;cursor:ns-resize;min-height:0}
+.st.off{opacity:.33}.st.now{border-color:#dc8d5c;box-shadow:0 0 12px var(--glow)}
+.st .tr{position:absolute;left:50%;top:15px;bottom:21px;width:5px;margin-left:-2.5px;border-radius:3px;background:#d9d1c2;box-shadow:inset 0 1px 2px rgba(60,40,50,.35)}
+.st .cap{position:absolute;left:50%;width:26px;height:10px;margin:-5px 0 0 -13px;border-radius:2px;background:linear-gradient(#3f362f,#17120f);box-shadow:0 2px 3px rgba(40,25,20,.4)}
+.st .cap::after{content:"";position:absolute;left:3px;right:3px;top:4px;height:2px;background:#f6f1e6}
+.st .nn{position:absolute;left:0;right:0;top:2px;text-align:center;font-size:9.5px;color:var(--grey);letter-spacing:.02em;pointer-events:none}
+.st .g{position:absolute;left:0;right:0;bottom:0;height:20px;display:flex;align-items:center;justify-content:center;gap:4px;font-size:9.5px;color:var(--dim);cursor:pointer}
+#mx{display:grid;grid-template-columns:42px repeat(8,21px);gap:3px;align-items:center}
+.pin{width:21px;height:21px;border-radius:50%;background:radial-gradient(circle at 50% 55%,#b9ae9f 0 28%,#e7e0d1 30%);border:1px solid #c7bdb0;box-sizing:border-box}
+.pin[aria-pressed=true]{background:radial-gradient(circle at 40% 35%,#ffd0a6,#ff8a3c 45%,#c9581f);border-color:#c9581f;box-shadow:0 0 9px 1px rgba(255,130,50,.6)}
+.vt{writing-mode:vertical-rl;transform:rotate(180deg);font-size:10px;letter-spacing:.1em;height:48px;text-align:left}
+
+#fxPg{flex:1;display:none;flex-direction:column;gap:12px;min-height:0}
+.fxr{display:flex;gap:22px;align-items:center;padding:8px 18px;flex:1}#fxPg .srow{height:32px}#fxPg .sl{height:32px}
+.fxr .hd{width:214px;flex:none;display:flex;flex-direction:column;gap:8px}
+.fxr .gridS{flex:1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:34px;min-width:0}
+.fxr .gridS .srow .lab{width:88px}.fxr .wet{width:250px;flex:none}
+.fxr.off .gridS,.fxr.off .wet{opacity:.4}
+#fxPg .sv{width:66px!important}
+
+#keys{position:relative;height:88px;flex:none}
+#keys button{position:absolute;top:0;touch-action:none}
+.wk{height:88px;border:1px solid #bdb3ba;border-radius:0 0 7px 9px;background:linear-gradient(#f1ead8,#e4dcc8)}
+.bk{height:52px;background:linear-gradient(#4a4038,#1c1613);border:1px solid #2a211c;border-radius:0 0 5px 6px;z-index:2}
+#keys button.on{background:#ffb37e;border-color:#d96a25;box-shadow:0 0 14px var(--glow)}
+#keys .lab{position:absolute;bottom:6px;left:0;right:0;text-align:center;font-size:11px;letter-spacing:0;pointer-events:none}
+#wake{position:absolute;inset:0;background:rgba(220,212,192,.95);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;z-index:10;text-align:center}
+#wake p{margin:0;max-width:600px;line-height:1.5;color:var(--grey);font-size:15px}
+#menu{display:none;position:absolute;right:28px;top:90px;width:330px;max-height:700px;z-index:30;flex-direction:column;gap:8px;padding:16px;box-sizing:border-box;background:var(--paper);border:1px solid var(--line);border-radius:14px 16px 14px 17px;box-shadow:0 14px 40px rgba(60,40,60,.28),0 1px 0 #f6f0e0 inset}
+#menu .inp{flex:1;min-width:0;height:34px;box-sizing:border-box;padding:0 10px;border:1px solid var(--line);border-radius:9px;background:var(--hi);color:var(--ink);font:inherit;font-size:14px}
+#menu .inp:focus{outline:1px solid var(--or)}
+#pList,#mList{display:flex;flex-direction:column;overflow-y:auto;min-height:0}#pList{max-height:270px}#mList{max-height:110px}
+#menu .pr{display:flex;align-items:center;border-bottom:1px solid rgba(116,104,138,.14)}
+#menu .pl{flex:1;text-align:left;padding:6px 4px;font-family:Newsreader,serif;font-style:italic;font-size:18px;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#menu .pl[aria-current=true]{color:var(--or)}#menu button.pl:hover{background:var(--hi)}
+#menu .px{width:28px;height:28px;color:var(--grey);font-size:17px}#menu .px:hover{color:var(--or)}
+#menu .sep{font-size:10px;color:var(--dim);padding:8px 4px 2px}
+</style>
+</head>
+<body>
+<div id="stage">
+<div id="top">
+  <div style="display:flex;flex-direction:column">
+    <span style="font-family:Newsreader,serif;font-style:italic;font-size:34px;line-height:30px;color:var(--pur)">kerf</span>
+    <svg aria-hidden="true" width="62" height="8" viewBox="0 0 62 8"><path d="M1 2 H22 L26 6 H36 L40 2 H61" fill="none" stroke="#cf5f24" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+  </div>
+  <div style="display:flex;gap:6px"><button class="chip lab" id="tBody" aria-pressed="true">body</button><button class="chip lab" id="tSeq" aria-pressed="false">sequence</button><button class="chip lab" id="tFx" aria-pressed="false">fx</button></div>
+  <div style="flex:1;display:flex;align-items:baseline;gap:14px;min-width:0;white-space:nowrap;overflow:hidden">
+    <span class="num" id="formName" style="font-size:28px">Chalk</span><span class="lab" id="oscName"></span>
+  </div>
+  <div style="display:flex;gap:14px;align-items:center">
+    <span><span class="lab">voices </span><span class="num" id="rVoices">0</span></span>
+    <span style="display:inline-block;width:106px"><span class="lab">out </span><span class="num" id="rOut">−∞</span></span>
+    <span id="volW" style="width:150px"></span>
+    <button class="chip lab" id="bHold" aria-pressed="false">hold</button>
+    <button class="chip lab" id="bReset">reset</button>
+    <button class="chip lab" id="bQuiet">quiet</button>
+    <button class="chip lab" id="bMenu" aria-pressed="false" aria-label="Menu: presets, window size, MIDI controls" style="max-width:150px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">menu</button>
+  </div>
+</div>
+<div id="menu" role="dialog" aria-label="Menu"></div>
+
+<div id="main">
+  <div id="left">
+    <div><span class="lab" style="display:block;margin-bottom:2px">Form</span><div id="forms"></div></div>
+    <div style="display:flex;flex-direction:column;gap:4px">
+      <span class="lab">wave a</span><div class="row3" id="modeA"></div>
+      <span class="lab">wave b</span><div class="row3" id="modeB"></div>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:2px">
+      <span class="lab">Contour</span>
+      <svg role="img" aria-label="Level contour: rise, fall, hold, release" width="200" height="70" viewBox="0 0 200 70"><path d="M3 66 L197 66" stroke="#cdc4d2" fill="none"/><path id="envPath" d="" fill="none" stroke="#3a3540" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <div style="display:flex;justify-content:space-between"><span class="lab" id="envR1" style="font-size:11px">rise</span><span class="lab" id="envR2" style="font-size:11px">fall</span></div>
+    </div>
+  </div>
+
+  <div id="mid">
+    <div id="bezel">
+      <i class="scr" style="left:3px;top:3px"></i><i class="scr" style="right:3px;top:3px"></i><i class="scr" style="left:3px;bottom:3px"></i><i class="scr" style="right:3px;bottom:3px"></i>
+      <button id="surf" class="grab" aria-label="The block. Drag to carve the sound with the selected tool; the cut closes over again. Double-click to undo that tool.">
+        <svg aria-hidden="true" width="714" height="388" viewBox="0 0 714 388" style="display:block;pointer-events:none">
+          <defs><filter id="glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="2.6" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
+          <g id="rows"></g>
+          <path id="pCut" fill="none" stroke="#e0661f" stroke-width="1.6" filter="url(#glow)"/>
+          <path id="pOrbit" fill="none" stroke="#e0661f" stroke-width="1" stroke-dasharray="1 5" stroke-linecap="round"/>
+          <circle id="cOrb" r="4" fill="#ff8a3c" filter="url(#glow)"/>
+          <path id="pTether" fill="none" stroke="#74688a" stroke-dasharray="1 5" stroke-linecap="round"/>
+          <g id="ghosts" fill="none" stroke="#aaa2a8"></g>
+          <circle id="hRing" r="34" fill="none" stroke="#74688a" stroke-dasharray="2 5"/><circle id="hOut" r="12" fill="#f1ead8" stroke="#3a3540" stroke-width="1.4"/><circle id="hIn" r="4" fill="#e0661f"/>
+        </svg>
+      </button>
+      <div id="brushes"></div>
+      <span class="lab edge" id="eL" style="left:78px;top:150px"></span><span class="lab edge" id="eR" style="right:24px;top:150px"></span>
+      <span class="lab edge" id="eT" style="left:0;right:0;top:20px;text-align:center"></span><span class="lab edge" id="eB" style="left:0;right:0;bottom:18px;text-align:center"></span>
+      <button class="chip lab" id="bOrbit" style="position:absolute;right:22px;top:20px;height:32px;font-size:11px" aria-label="Orbit path">orbit: ring</button>
+    </div>
+    <div style="display:flex;gap:22px;align-items:center;height:36px;padding:0 4px;white-space:nowrap">
+      <span><span class="lab">tool </span><span class="num" id="rBrush" style="color:var(--or)">carve</span></span>
+      <span><span class="lab" id="rAxU"></span><span class="num" id="rU">0</span></span>
+      <span><span class="lab" id="rAxV"></span><span class="num" id="rV">0</span></span>
+      <span class="lab" style="margin-left:auto;color:var(--grey);font-size:11px">drag: carve · double-click: undo the tool</span>
+    </div>
+    <div id="orbs"></div>
+  </div>
+
+  <div id="right">
+    <div style="display:flex;justify-content:space-between;align-items:center"><span class="lab">Resonator</span><button class="tog" id="rzOn" aria-pressed="false" aria-label="Resonator on or off"></button></div>
+    <div id="rzView" class="org" role="img" aria-label="The twelve bands of the resonator, moving with the sound"></div>
+    <span class="lab" style="font-size:11px">bands tuned to</span>
+    <div class="row3" id="rzMode"></div>
+    <div id="rzS"></div>
+    <div style="margin-top:auto;display:flex;flex-direction:column;gap:6px">
+      <div style="display:flex;justify-content:space-between;align-items:baseline"><span class="lab">Motion</span><span class="num" id="rMotion" style="font-size:19px;color:var(--or)"></span></div>
+      <button class="chip lab" id="bRec" aria-pressed="false" style="height:40px">rec motion</button>
+      <div class="row2"><button class="chip lab" id="bClear" style="visibility:hidden">clear tool</button><button class="chip lab" id="bClearAll" style="visibility:hidden">clear all</button></div>
+    </div>
+  </div>
+</div>
+
+<div id="seqPg">
+  <div style="flex:1;display:flex;flex-direction:column;gap:10px;min-width:0">
+    <div id="mods" style="display:flex;gap:6px;height:178px;flex:none"></div>
+    <div id="steps"></div>
+  </div>
+  <div style="width:244px;display:flex;flex-direction:column;gap:8px">
+    <div style="display:flex;justify-content:space-between;align-items:baseline"><span class="lab">Patch</span><span class="lab" style="color:var(--dim);font-size:10.5px">bit → what it does</span></div>
+    <div id="mx"></div>
+    <div class="crt" style="height:50px;flex:none;box-sizing:border-box;padding:0 12px;display:flex;justify-content:space-between;align-items:center;margin-top:4px;white-space:nowrap;overflow:hidden;line-height:1"><span id="cStep" style="font-size:22px;width:34px">--</span><span id="cNote" style="font-size:22px;width:58px">--</span><span id="cBin" style="font-size:13px;letter-spacing:.12em;width:98px;text-align:right">········</span></div>
+    <span class="lab" style="white-space:normal;line-height:1.55;color:var(--grey);font-size:10.5px">Each step is a byte. It runs left to right through shape, invert, mask and pipeline, then becomes a note. Put a pin where a bit should do something.</span>
+    <div class="row2" style="margin-top:auto"><button class="chip lab" id="sRand">scatter steps</button><button class="chip lab" id="sUnpin">pull all pins</button></div>
+  </div>
+</div>
+
+<div id="fxPg"></div>
+<div id="keys" aria-label="Keyboard"></div>
+
+<div id="wake">
+  <span style="font-family:Newsreader,serif;font-style:italic;font-size:64px;color:var(--pur)">kerf</span>
+  <p>Playable prototype. Hold a note on the keys below (or A W S E D F… on your computer keyboard, Z and X for octaves). Pick a tool and drag on the block: the cut changes the sound and then grows back. The three dials under the screen set the strike, the bore and the drift of the orbit.</p>
+  <button class="chip" id="bWake" style="height:52px;padding:0 28px;font-size:16px;background:#f1ead8;border-color:#dc8d5c;box-shadow:0 0 18px var(--glow)">Switch on</button>
+  <p id="wakeMsg" class="lab" style="min-height:16px"></p>
+</div>
+</div>
+<!--SCRIPTS-->
+<script src="core.js"></script>
+<script src="map.js"></script>
+<script src="bridge.js"></script>
+<script src="app.js"></script>
+<!--/SCRIPTS-->
+</body>
+</html>
